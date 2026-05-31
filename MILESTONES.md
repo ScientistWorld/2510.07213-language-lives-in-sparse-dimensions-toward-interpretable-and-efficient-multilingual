@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-05-31 09:50] - core_claim
+- CPU validation job `2f0eadc8-854` completed successfully in the container and reran `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`.
+- Confirmed the standalone evaluator now emits every nonzero metric used by `scoring/reference.json`, including macro metrics and guardrail metrics.
+- Final verification keeps milestone `core_claim`: the packaged Qwen2.5/FLORES reproduction remains a reduced but usable benchmark for the paper's sparse language-control claim.
+
 ### [2026-05-31 09:42] - core_claim
 - Final verification passed `python validate.py --compare` after documentation cleanup.
 - Tightened method-agnostic scoring and evaluation documents so from-scratch agents see the problem and scoring rules without solution details.
