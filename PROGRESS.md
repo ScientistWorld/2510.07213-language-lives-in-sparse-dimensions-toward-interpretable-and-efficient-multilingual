@@ -18,7 +18,9 @@ The current real reproduced score in `scoring/scores.json` is the focused 50-sen
 
 ## Remaining
 
-The next CPU job reruns validation after adding the reproduction-only baseline key to `reference.json`; no GPU work is needed for this packaging fix because the failed job already wrote the method and baseline generation artifacts plus `scores.json`.
+Core-claim packaging is complete. Job `f5d6e404-f79` reran `python validate.py --compare` after adding the reproduction-only baseline key to `reference.json`, and all scoring and structure checks passed.
+
+Further progress toward `core_claim_plus` or higher would require additional GPU experiments, most likely per-language intervention tuning or access to the paper's original gated Llama2/Aya checkpoints.
 
 ## Issues
 

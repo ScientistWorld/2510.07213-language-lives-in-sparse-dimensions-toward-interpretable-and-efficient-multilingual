@@ -57,4 +57,11 @@
 - Sparse intervention improved target-language accuracy from 12.4% to 56.4% and ACC*BLEU from 2.614 to 3.906 while preserving the paper's 50-sentence, 400-dimension, training-free constraints.
 - The job failed only because validation rejected the reproduction-only baseline key; `reference.json` now includes that key without paper metrics so the existing results can validate.
 
+### [2026-05-31 08:53] - core_claim
+- Job `f5d6e404-f79` completed CPU-only validation with exit code 0.
+- `validate.py --compare` accepted `reference.json` and `scores.json`, confirmed eval/method import separation, and verified that evaluation reads generated artifacts rather than rerunning the method.
+- Updated `scripts/reproduce.sh` to run the validated sparse-intervention plus no-intervention baseline workflow end to end.
+
 ## Stop Justification
+- Stopping at `core_claim`: the validated reproduction implements the paper's actual sparse language-dimension identification and inference-time overwrite algorithm, and demonstrates the central claim against a no-control baseline under the paper's 50-sentence, 400-dimension, training-free constraints.
+- Higher milestones are not claimed because the paper's original Llama2/Aya checkpoints are gated in this environment and the substituted Qwen2.5-1.5B run does not match the paper's full benchmark scale or absolute ACC*BLEU.
