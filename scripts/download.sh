@@ -16,14 +16,14 @@
 # This script writes only to workspace-local paths so a fresh clone can
 # reproduce the environment without machine-specific caches.
 
-set -e
+set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-mkdir -p data/downloads/flores200 data/downloads/fasttext
+mkdir -p data/downloads/flores200 data/downloads/fasttext data/downloads/Qwen2.5-1.5B-Instruct
 
 if [ ! -f data/downloads/flores200/flores200_dataset.tar.gz ]; then
-  curl -L https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz \
+  curl -fL https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz \
     -o data/downloads/flores200/flores200_dataset.tar.gz
 fi
 
@@ -32,11 +32,11 @@ if [ ! -d data/downloads/flores200/flores200_dataset ]; then
 fi
 
 if [ ! -f data/downloads/fasttext/lid.176.ftz ]; then
-  curl -L https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz \
+  curl -fL https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz \
     -o data/downloads/fasttext/lid.176.ftz
 fi
 
-if [ ! -d data/downloads/Qwen2.5-1.5B-Instruct ]; then
+if [ ! -f data/downloads/Qwen2.5-1.5B-Instruct/config.json ]; then
   huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
     --local-dir data/downloads/Qwen2.5-1.5B-Instruct
 fi
