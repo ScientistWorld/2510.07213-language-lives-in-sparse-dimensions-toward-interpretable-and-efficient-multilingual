@@ -20,4 +20,4 @@
 - Packaged method, baseline, method-agnostic evaluator, download script, environment setup, and scoring documentation.
 
 ## Stop Justification
-- Completed at milestone `core_claim`; additional paper-scale coverage would require access to the original gated Llama2/Aya checkpoints or more GPU tuning.
+- Completed at milestone `core_claim`.
