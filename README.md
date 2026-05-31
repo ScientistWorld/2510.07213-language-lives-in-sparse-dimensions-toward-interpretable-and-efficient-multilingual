@@ -64,14 +64,14 @@ The main paper setting uses 50 FLORES-200 development sentences or sentence pair
 - **BLEU:** Translation quality measured only on successful target-language generations. Higher is better.
 - **ACC*BLEU:** Composite score computed as `ACC * BLEU / 100` when not reported directly. Higher is better because it rewards both language-control success and semantic preservation.
 - **Identification sentence count:** Number of sentences or sentence pairs used to set up the method before inference. Lower is better under comparable accuracy and quality.
-- **Selected dimension count:** Number of hidden dimensions selected or controlled per target language. Lower is better under comparable accuracy and quality.
+- **Controlled resource count:** Number of method-reported internal control resources used per target language, stored as `selected_dimension_count` for compatibility with the paper's metric table. Lower is better under comparable accuracy and quality.
 - **Training-free indicator:** Whether the approach avoids gradient training or fitting model parameters. This should remain true for the paper's main claim.
 
 ## Baselines and Targets
 
 The paper reference target is Table 2's Llama2-7B multilingual generation control setting averaged over English-to-French, German, Chinese, Japanese, and Spanish. The key paper comparisons are Neuron-Kojima, Neuron-Tang, and the paper's two reported identification regimes: monolingual and parallel. Reference values are recorded in `scoring/reference.json`.
 
-The packaged core reproduction uses the same task, languages, metrics, low-resource identification budget, and no-training constraints, but fixes the runnable benchmark to Qwen2.5-1.5B-Instruct because the paper's Llama2/Aya checkpoints are gated in this environment. It scores the sparse control method against a no-control baseline on the same substituted checkpoint.
+The packaged core reproduction uses the same task, languages, metrics, low-resource identification budget, and no-training constraints, but fixes the runnable benchmark to Qwen2.5-1.5B-Instruct because the paper's Llama2/Aya checkpoints are gated in this environment. It scores the submitted control method against a no-control baseline on the same substituted checkpoint.
 
 ## Evaluation Protocol
 
@@ -308,6 +308,36 @@ For the packaged core benchmark in this workspace, evaluate 50 FLORES-200 devtes
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-05-31 09:16] - method_runs
+- Continuation audit confirmed the code implements the paper's sparse language-dimension algorithm, but found packaging issues: the runnable benchmark uses a substituted Qwen2.5 checkpoint and reduced FLORES-only evaluation while some docs still described the direct paper-scale Llama2/FLORES-IWSLT-WMT protocol.
+- Updated the benchmark docs to distinguish direct paper reproduction from the packaged substituted-checkpoint protocol, and changed authoritative evaluation to require the configured fastText detector instead of silently falling back.
+- Submitting a CPU validation job before restoring `core_claim` under the stricter evaluator.
+
+### [2026-05-31 09:18] - core_claim
+- CPU validation job `b16f1d08-76b` reran `scripts/evaluate.sh` on the existing core generation artifacts with the stricter fastText detector requirement and exited successfully.
+- The job wrote `scoring/scores.json` with `language_detector` metadata set to `fasttext_lid_176_threshold_0.5`, then passed `python validate.py --compare`.
+- Restored `core_claim` for the packaged substituted-checkpoint reproduction: the implemented sparse-dimension intervention improves target-language accuracy over the no-control baseline while preserving the fixed 50-sentence, 400-dimension, training-free constraints.
+
+### [2026-05-31 09:10] - core_claim
+- Verified the implementation runs the paper's actual sparse language-dimension method end-to-end: corpus hidden-state means, Top-K dimension selection, and inference-time sparse overwrite intervention.
+- Final GPU job `0e6e6d7d-991` completed `scripts/reproduce.sh`, reran the method and no-control baseline, evaluated their JSONL outputs, and passed `python validate.py --compare`.
+- On the substituted Qwen2.5-1.5B-Instruct checkpoint, the sparse parallel intervention improved target-language accuracy from 12.4% to 56.4% while preserving the 50 identification sentence, 400 selected dimension, and training-free constraints.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 14 total (9 completed, 5 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 09:42] - core_claim
+- Final verification passed `python validate.py --compare` after documentation cleanup.
+- Tightened method-agnostic scoring and evaluation documents so from-scratch agents see the problem and scoring rules without solution details.
+- Confirmed `scripts/download.sh` URLs resolve, committed code has no `shared/` references, eval does not import from method code, and train/test score method keys match.
 
 ### [2026-05-31 09:16] - method_runs
 - Continuation audit confirmed the code implements the paper's sparse language-dimension algorithm, but found packaging issues: the runnable benchmark uses a substituted Qwen2.5 checkpoint and reduced FLORES-only evaluation while some docs still described the direct paper-scale Llama2/FLORES-IWSLT-WMT protocol.
