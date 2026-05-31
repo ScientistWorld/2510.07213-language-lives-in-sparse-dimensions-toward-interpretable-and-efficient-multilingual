@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
+### [2026-05-31 08:59] - core_claim
+- Implemented and ran the paper's sparse language-dimension identification and inference-time overwrite intervention end-to-end.
+- Reproduced the core control claim on a substituted open Qwen2.5-1.5B-Instruct checkpoint: the sparse intervention improved target-language accuracy from 12.4% without intervention to 56.4% using 50 identification sentence pairs, 400 selected dimensions, and no training.
+- Packaged method, baseline, method-agnostic evaluator, download script, environment setup, and scoring documentation.
+
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`; additional paper-scale coverage would require access to the original gated Llama2/Aya checkpoints or more GPU tuning.

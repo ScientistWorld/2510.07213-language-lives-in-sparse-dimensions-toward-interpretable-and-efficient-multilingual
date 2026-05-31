@@ -10,6 +10,8 @@ The evaluator in `eval/evaluate_generation_control.py` reads JSONL generation ar
 
 Continuation audit on 2026-05-31 found that the first method job had not produced artifacts. `scripts/evaluate.sh` now passes `data/downloads/fasttext/lid.176.ftz` explicitly, and the evaluator prefers fastText with the paper's 0.5 threshold before falling back to other detectors.
 
+As of 2026-05-31 08:59 UTC, the local validator passes with `python validate.py --compare`, and the workspace is packaged at `core_claim` for the substituted-checkpoint reproduction.
+
 ## Results
 
 `scoring/reference.json` records the paper's Llama2-7B Table 2 multilingual generation control values for Neuron-Kojima, Neuron-Tang, Ours (Monolingual), and Ours (Parallel), with ACC*BLEU derived as `ACC * BLEU / 100`.
