@@ -1,63 +1,24 @@
 {
   "experiments": {
-    "identification_efficiency": {
+    "main_multilingual_generation": {
       "results": {
-        "toy__example__fr": {
-          "identification_sentence_count": 50
-        },
-        "toy__example__ja": {
-          "identification_sentence_count": 50
-        },
-        "toy__example__zh": {
-          "identification_sentence_count": 50
-        }
-      }
-    },
-    "multilingual_generation_control": {
-      "results": {
-        "toy__example__fr": {
+        "llama2_7b_ours_monolingual": {
+          "acc": 100.0,
           "acc_bleu": 100.0,
           "bleu": 100.0,
+          "fr_acc": 100.0,
+          "fr_acc_bleu": 100.0,
+          "fr_bleu": 100.0,
+          "identification_sentence_count": 50,
+          "ja_acc": 100.0,
+          "ja_acc_bleu": 100.0,
+          "ja_bleu": 100.0,
           "language_accuracy": 100.0,
-          "n": 1
-        },
-        "toy__example__ja": {
-          "acc_bleu": 100.0,
-          "bleu": 100.0,
-          "language_accuracy": 100.0,
-          "n": 1
-        },
-        "toy__example__zh": {
-          "acc_bleu": 100.0,
-          "bleu": 100.0,
-          "language_accuracy": 100.0,
-          "n": 1
-        }
-      }
-    },
-    "sparsity_constraint": {
-      "results": {
-        "toy__example__fr": {
-          "selected_dimension_count": 400
-        },
-        "toy__example__ja": {
-          "selected_dimension_count": 400
-        },
-        "toy__example__zh": {
-          "selected_dimension_count": 400
-        }
-      }
-    },
-    "training_free_constraint": {
-      "results": {
-        "toy__example__fr": {
-          "training_free": true
-        },
-        "toy__example__ja": {
-          "training_free": true
-        },
-        "toy__example__zh": {
-          "training_free": true
+          "selected_dimension_count": 400,
+          "training_free": 1,
+          "zh_acc": 100.0,
+          "zh_acc_bleu": 100.0,
+          "zh_bleu": 100.0
         }
       }
     }

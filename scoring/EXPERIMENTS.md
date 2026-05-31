@@ -1,7 +1,7 @@
 # Experiment Overview
 
+These experiments evaluate multilingual generation-control artifacts in a method-agnostic way. Each experiment consumes submitted generations and checks whether outputs use the requested language while preserving overlap with the provided references.
+
 ## main_multilingual_generation
 
-Tests the paper's central benchmark: whether a system can generate in the intended target language from an English input while preserving the source meaning. The experiment measures the benefit side of the claim through language success, translation quality, and their composite across the five target languages.
-
-It also records the constraint side of the claim: the amount of identification data used, the size of the controlled representation subset, and whether the system remains training-free.
+Tests whether submitted generations for this benchmark setting satisfy the requested target-language condition and remain close to the reference outputs. The metrics report target-language accuracy, corpus BLEU, and their product so systems must balance controllability with generation quality.
