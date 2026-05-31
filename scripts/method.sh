@@ -23,6 +23,7 @@ ANCHOR_LAYER="${ANCHOR_LAYER:-20}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-96}"
 OUT_DIR="${OUT_DIR:-checkpoints/language_dimensions}"
 USE_CHAT_TEMPLATE="${USE_CHAT_TEMPLATE:-1}"
+SCORE_KEY="${SCORE_KEY:-qwen2_5_1_5b_sparse_${MODE}}"
 
 python method/language_dimensions.py identify \
   --mode "$MODE" \
@@ -48,6 +49,7 @@ python method/language_dimensions.py generate \
   --alpha "$ALPHA" \
   --intervention-layer "$INTERVENTION_LAYER" \
   --intervention-position "$INTERVENTION_POSITION" \
+  --score-key "$SCORE_KEY" \
   --max-new-tokens "$MAX_NEW_TOKENS" \
   "${generate_extra[@]}"
 

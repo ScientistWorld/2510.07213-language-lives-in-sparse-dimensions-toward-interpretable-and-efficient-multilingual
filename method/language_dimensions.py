@@ -233,7 +233,7 @@ def generate(args: argparse.Namespace) -> None:
                 row = {
                     "experiment": "main_multilingual_generation",
                     "method": f"language_dims_{args.mode}",
-                    "score_key": f"llama2_7b_ours_{args.mode}",
+                    "score_key": args.score_key or f"llama2_7b_ours_{args.mode}",
                     "model": Path(args.model_path).name,
                     "target_lang": lang,
                     "source": data.english[i],
@@ -274,6 +274,7 @@ def main() -> None:
     p_generate.add_argument("--alpha", type=float, default=0.4)
     p_generate.add_argument("--intervention-position", choices=["last", "all"], default="last")
     p_generate.add_argument("--use-chat-template", action="store_true")
+    p_generate.add_argument("--score-key")
     p_generate.add_argument("--max-prompt-length", type=int, default=512)
     p_generate.add_argument("--max-new-tokens", type=int, default=96)
     p_generate.set_defaults(func=generate)

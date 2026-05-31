@@ -62,6 +62,10 @@
 - `validate.py --compare` accepted `reference.json` and `scores.json`, confirmed eval/method import separation, and verified that evaluation reads generated artifacts rather than rerunning the method.
 - Updated `scripts/reproduce.sh` to run the validated sparse-intervention plus no-intervention baseline workflow end to end.
 
+### [2026-05-31 09:05] - core_claim
+- Fixed validation consistency by moving the substituted Qwen sparse-intervention score from the paper's `llama2_7b_ours_parallel` key to a reproduction-specific `qwen2_5_1_5b_sparse_parallel` key.
+- Kept the paper's Llama2-7B reference numbers intact and added metric-less Qwen reproduction keys to `reference.json` so the gym records real substitute-model scores without presenting them as paper-scale results.
+
 ## Stop Justification
 - Stopping at `core_claim`: the validated reproduction implements the paper's actual sparse language-dimension identification and inference-time overwrite algorithm, and demonstrates the central claim against a no-control baseline under the paper's 50-sentence, 400-dimension, training-free constraints.
 - Higher milestones are not claimed because the paper's original Llama2/Aya checkpoints are gated in this environment and the substituted Qwen2.5-1.5B run does not match the paper's full benchmark scale or absolute ACC*BLEU.

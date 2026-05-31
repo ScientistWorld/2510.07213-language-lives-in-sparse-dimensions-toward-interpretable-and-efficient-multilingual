@@ -2,7 +2,7 @@
   "experiments": {
     "main_multilingual_generation": {
       "results": {
-        "llama2_7b_ours_parallel": {
+        "qwen2_5_1_5b_sparse_parallel": {
           "acc": 56.4,
           "acc_bleu": 3.905937,
           "bleu": 6.925419,

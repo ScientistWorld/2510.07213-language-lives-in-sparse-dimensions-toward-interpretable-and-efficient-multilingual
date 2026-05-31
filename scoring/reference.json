@@ -127,6 +127,9 @@
           "selected_dimension_count": 400,
           "training_free": 1
         },
+        "qwen2_5_1_5b_sparse_parallel": {
+          "type": "baseline"
+        },
         "qwen2_5_1_5b_no_control": {
           "type": "baseline"
         }
@@ -136,6 +139,6 @@
   "notes": [
     "Table 2 reports ACC and BLEU, while ACC*BLEU is referenced in text. This file derives ACC*BLEU as ACC * BLEU / 100 for each listed row.",
     "The resource constraints encode the paper's main setup: 50 identification sentences or sentence pairs, top-400 selected dimensions, and no training.",
-    "qwen2_5_1_5b_no_control is a reproduction-only baseline key included so scores.json can report the substituted checkpoint's no-intervention behavior. It intentionally has no paper metrics."
+    "qwen2_5_1_5b_sparse_parallel and qwen2_5_1_5b_no_control are reproduction-only keys included so scores.json can report the substituted checkpoint without claiming those values are Llama2-7B paper numbers. They intentionally have no paper metrics."
   ]
 }
