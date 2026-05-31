@@ -100,7 +100,7 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def build_detector():
+def build_detector(fasttext_model: Path | None = None):
     try:
         import cld3  # type: ignore
 
@@ -142,6 +142,22 @@ def build_detector():
         return detect_langid, "langid"
     except Exception:
         pass
+
+    if fasttext_model is not None and fasttext_model.exists():
+        try:
+            import fasttext  # type: ignore
+
+            model = fasttext.load_model(str(fasttext_model))
+
+            def detect_fasttext(text: str) -> str:
+                labels, scores = model.predict((text or "").replace("\n", " "), k=1)
+                if not labels or not scores or float(scores[0]) < 0.5:
+                    return heuristic_language(text)
+                return normalize_lang(str(labels[0]).replace("__label__", ""))
+
+            return detect_fasttext, "fasttext_lid_176_threshold_0.5"
+        except Exception:
+            pass
 
     return heuristic_language, "script_heuristic"
 
@@ -276,8 +292,9 @@ def optional_bool(rows: list[dict[str, Any]], field: str) -> bool | None:
 
 
 def metric_block(items: list[dict[str, Any]]) -> dict[str, float]:
-    outputs = [str(item["output"]) for item in items]
-    references = [str(item["reference"]) for item in items]
+    successful = [item for item in items if item["_language_correct"]]
+    outputs = [str(item["output"]) for item in successful]
+    references = [str(item["reference"]) for item in successful]
     bleu, _bleu_impl = corpus_bleu(outputs, references)
     accuracy = statistics.mean(1.0 if item["_language_correct"] else 0.0 for item in items)
     return {
@@ -288,8 +305,8 @@ def metric_block(items: list[dict[str, Any]]) -> dict[str, float]:
     }
 
 
-def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    detect, detector_name = build_detector()
+def evaluate(rows: list[dict[str, Any]], fasttext_model: Path | None = None) -> dict[str, Any]:
+    detect, detector_name = build_detector(fasttext_model)
     groups: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
     rows_by_result: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
@@ -372,11 +389,17 @@ def main(argv: Iterable[str] | None = None) -> int:
         type=Path,
         help="method-agnostic experiment overview to write",
     )
+    parser.add_argument(
+        "--fasttext-model",
+        default=None,
+        type=Path,
+        help="optional fastText language ID model used only if pycld3/langdetect/langid are unavailable",
+    )
     parser.add_argument("--pretty", action="store_true", help="pretty-print JSON output")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     rows = load_jsonl(args.input)
-    scores = evaluate(rows)
+    scores = evaluate(rows, args.fasttext_model)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     indent = 2 if args.pretty else None
