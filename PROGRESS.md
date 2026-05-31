@@ -28,6 +28,8 @@ Job `e2bde4b4-432` completed the language-dimension identification phase and wro
 
 Job `ce5dee5b-44d` completed both identification and generation for the monolingual setting, producing 100 method generations in `checkpoints/language_dimensions/predictions_monolingual.jsonl`. Evaluation failed afterward because the Python fastText package hit a NumPy 2 compatibility error; `environment/setup.sh` now pins `numpy<2`, and the evaluator catches per-call detector failures.
 
+Job `4d494856-f48` scored those generations successfully. The first reproduced configuration reached 25.0 ACC and 0.009 ACC*BLEU, far below the paper's Llama2-7B monolingual ACC*BLEU of 16.67 and not sufficient for `core_claim`. The next job performs the same paper intervention with the paper's top-400 dimensions and a small alpha grid, then keeps the best run by ACC*BLEU.
+
 ## Deviations from Paper
 
 <!-- Do not edit this section unless you deviated from the paper's original setup.

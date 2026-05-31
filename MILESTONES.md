@@ -23,4 +23,9 @@
 - The job failed only in evaluation because fastText language ID raised a NumPy 2 compatibility error.
 - Pinned NumPy below 2 for the container and made the detector fall back per prediction instead of aborting scoring.
 
+### [2026-05-31 06:45] - method_runs
+- Job `4d494856-f48` produced a valid first score file for the completed generations.
+- The reproduced configuration scored only 25.0 ACC and 0.009 ACC*BLEU, so `core_claim` is not supported yet.
+- Added paper-style hyperparameter search over intervention strength with top-400 sparse dimensions for the next GPU run.
+
 ## Stop Justification

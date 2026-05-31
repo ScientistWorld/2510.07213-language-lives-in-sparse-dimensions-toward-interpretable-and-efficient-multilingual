@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 0
+gpus: 1
 test: false
 milestone: method_runs
-notes: "Score the completed monolingual generation artifacts after pinning NumPy for fastText compatibility; expect scoring/scores.json for core-claim assessment."
+notes: "Run top-400 monolingual language-dimension intervention with a small alpha grid and keep the best ACC*BLEU score; current alpha=0.4/top-200 score is too weak for core_claim."

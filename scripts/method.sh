@@ -19,6 +19,7 @@ EVAL_SENTENCES="${EVAL_SENTENCES:-20}"
 ALPHA="${ALPHA:-0.4}"
 INTERVENTION_LAYER="${INTERVENTION_LAYER:-19}"
 ANCHOR_LAYER="${ANCHOR_LAYER:-20}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-96}"
 OUT_DIR="${OUT_DIR:-checkpoints/language_dimensions}"
 
 python method/language_dimensions.py identify \
@@ -38,6 +39,7 @@ python method/language_dimensions.py generate \
   --output-jsonl "$OUT_DIR/predictions_${MODE}.jsonl" \
   --eval-sentences "$EVAL_SENTENCES" \
   --alpha "$ALPHA" \
-  --intervention-layer "$INTERVENTION_LAYER"
+  --intervention-layer "$INTERVENTION_LAYER" \
+  --max-new-tokens "$MAX_NEW_TOKENS"
 
 bash scripts/evaluate.sh "$OUT_DIR/predictions_${MODE}.jsonl"

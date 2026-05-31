@@ -204,6 +204,7 @@ def generate(args: argparse.Namespace) -> None:
                 row = {
                     "experiment": "main_multilingual_generation",
                     "method": f"language_dims_{args.mode}",
+                    "score_key": f"llama2_7b_ours_{args.mode}",
                     "model": Path(args.model_path).name,
                     "target_lang": lang,
                     "source": data.english[i],

@@ -271,6 +271,15 @@ def experiment_key(value: Any) -> str:
 
 
 def run_key(row: dict[str, Any]) -> str:
+    if row.get("score_key"):
+        return slug(row["score_key"])
+    method = slug(row["method"])
+    aliases = {
+        "language_dims_monolingual": "llama2_7b_ours_monolingual",
+        "language_dims_parallel": "llama2_7b_ours_parallel",
+    }
+    if method in aliases:
+        return aliases[method]
     return f"{slug(row['model'])}_{slug(row['method'])}"
 
 
