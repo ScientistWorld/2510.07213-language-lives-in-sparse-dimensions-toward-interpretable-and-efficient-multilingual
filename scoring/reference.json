@@ -13,6 +13,26 @@
         "acc": {"higher_is_better": true, "coefficient": 0.5},
         "bleu": {"higher_is_better": true, "coefficient": 0.5},
         "acc_bleu": {"higher_is_better": true, "coefficient": 1.0},
+        "macro_language_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Unweighted mean of target-language accuracy across languages, which catches methods that improve by concentrating on easier languages."
+        },
+        "macro_bleu": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Unweighted mean of successful-generation BLEU across target languages, measuring translation quality without letting one language dominate."
+        },
+        "macro_acc_bleu": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Unweighted mean of per-language ACC*BLEU, rewarding balanced language control and semantic preservation."
+        },
+        "worst_lang_acc_bleu": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Lowest per-language ACC*BLEU, exposing methods that get a strong average while failing one target language."
+        },
         "fr_acc": {"higher_is_better": true, "coefficient": 0.1},
         "fr_bleu": {"higher_is_better": true, "coefficient": 0.1},
         "fr_acc_bleu": {"higher_is_better": true, "coefficient": 0.2},
