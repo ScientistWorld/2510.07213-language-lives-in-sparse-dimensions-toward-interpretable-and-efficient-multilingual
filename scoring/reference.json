@@ -16,8 +16,8 @@
         },
         "acc": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Alias for target-language accuracy, retained for compatibility with the paper's ACC reporting."
+          "coefficient": 0.0,
+          "description": "Alias for target-language accuracy retained for compatibility with the paper's ACC reporting; coefficient is zero to avoid double-counting language_accuracy."
         },
         "bleu": {
           "higher_is_better": true,

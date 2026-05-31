@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: core_claim
-notes: "Final audit passed: validate.py --compare succeeds, eval/method separation is intact, and the packaged sparse-dimension intervention benchmark remains at core_claim."
+notes: "CPU validation after final scoring hygiene fix: rerun evaluate.sh, train/test evaluators, and validate.py --compare on the existing core generation artifact."

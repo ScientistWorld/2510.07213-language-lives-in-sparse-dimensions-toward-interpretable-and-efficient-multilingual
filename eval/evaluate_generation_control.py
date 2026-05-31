@@ -355,6 +355,46 @@ def optional_bool(rows: list[dict[str, Any]], field: str) -> bool | None:
     return all(parsed)
 
 
+def token_counts(text: Any) -> Counter[str]:
+    return Counter(tokenize(str(text)))
+
+
+def token_f1(output: Any, reference: Any) -> float:
+    output_counts = token_counts(output)
+    reference_counts = token_counts(reference)
+    if not output_counts and not reference_counts:
+        return 1.0
+    if not output_counts or not reference_counts:
+        return 0.0
+    overlap = sum((output_counts & reference_counts).values())
+    if overlap == 0:
+        return 0.0
+    precision = overlap / sum(output_counts.values())
+    recall = overlap / sum(reference_counts.values())
+    return 2.0 * precision * recall / (precision + recall)
+
+
+def length_ratio_error(output: Any, reference: Any) -> float:
+    output_len = len(tokenize(str(output)))
+    reference_len = len(tokenize(str(reference)))
+    return abs(math.log((output_len + 1.0) / (reference_len + 1.0)))
+
+
+def source_copy_rate(output: Any, source: Any) -> float:
+    output_tokens = tokenize(str(output))
+    if not output_tokens:
+        return 0.0
+    source_vocab = set(tokenize(str(source)))
+    if not source_vocab:
+        return 0.0
+    copied = sum(1 for token in output_tokens if token in source_vocab)
+    return copied / len(output_tokens)
+
+
+def metric_mean(values: list[float]) -> float:
+    return round_float(100.0 * statistics.mean(values)) if values else 0.0
+
+
 def metric_block(items: list[dict[str, Any]]) -> dict[str, float]:
     successful = [item for item in items if item["_language_correct"]]
     outputs = [str(item["output"]) for item in successful]
@@ -390,11 +430,35 @@ def evaluate_with_detector(rows: list[dict[str, Any]], detect, detector_name: st
             by_lang: dict[str, list[dict[str, Any]]] = defaultdict(list)
             for item in items:
                 by_lang[item["target_lang"]].append(item)
+            lang_accs: list[float] = []
+            lang_bleus: list[float] = []
+            lang_acc_bleus: list[float] = []
             for lang in sorted(by_lang):
                 lang_metrics = metric_block(by_lang[lang])
                 result[f"{lang}_acc"] = lang_metrics["acc"]
                 result[f"{lang}_bleu"] = lang_metrics["bleu"]
                 result[f"{lang}_acc_bleu"] = lang_metrics["acc_bleu"]
+                lang_accs.append(float(lang_metrics["acc"]))
+                lang_bleus.append(float(lang_metrics["bleu"]))
+                lang_acc_bleus.append(float(lang_metrics["acc_bleu"]))
+
+            if lang_accs:
+                result["macro_language_accuracy"] = round_float(statistics.mean(lang_accs))
+            if lang_bleus:
+                result["macro_bleu"] = round_float(statistics.mean(lang_bleus))
+            if lang_acc_bleus:
+                result["macro_acc_bleu"] = round_float(statistics.mean(lang_acc_bleus))
+                result["median_lang_acc_bleu"] = round_float(statistics.median(lang_acc_bleus))
+
+            result["reference_token_f1"] = metric_mean(
+                [token_f1(item["output"], item["reference"]) for item in items]
+            )
+            result["length_ratio_error"] = metric_mean(
+                [length_ratio_error(item["output"], item["reference"]) for item in items]
+            )
+            result["source_copy_token_rate"] = metric_mean(
+                [source_copy_rate(item["output"], item["source"]) for item in items]
+            )
 
             sentence_count = optional_number(items, "identification_sentence_count")
             dimension_count = optional_number(items, "selected_dimension_count")
