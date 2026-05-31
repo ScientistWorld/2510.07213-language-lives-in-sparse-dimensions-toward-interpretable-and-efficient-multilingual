@@ -12,6 +12,8 @@ Continuation audit on 2026-05-31 found that the first method job had not produce
 
 As of 2026-05-31 08:59 UTC, the local validator passes with `python validate.py --compare`, and the workspace is packaged at `core_claim` for the substituted-checkpoint reproduction.
 
+Continuation audit on 2026-05-31 09:14 UTC found the claimed core reproduction trustworthy: the method code contains the paper's hidden-state mean comparison, Top-K sparse dimension selection, and inference-time overwrite hook; the evaluator is separated from `method/` and reads JSONL artifacts; and the prior CPU validation job completed successfully. `scripts/run.sh` now runs `scripts/reproduce.sh` so the final submission exercises the end-to-end method and baseline pipeline rather than validation only.
+
 ## Results
 
 `scoring/reference.json` records the paper's Llama2-7B Table 2 multilingual generation control values for Neuron-Kojima, Neuron-Tang, Ours (Monolingual), and Ours (Parallel), with ACC*BLEU derived as `ACC * BLEU / 100`.

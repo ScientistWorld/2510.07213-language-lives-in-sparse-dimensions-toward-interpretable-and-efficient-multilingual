@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: core_claim
-notes: "CPU validation job for packaged core-claim reproduction: run validate.py --compare against the completed scores and references."
+notes: "End-to-end GPU test job: rerun scripts/reproduce.sh for sparse-dimension method plus no-control baseline, evaluate combined outputs, and validate scores."
