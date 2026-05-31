@@ -2,30 +2,6 @@
   "experiments": {
     "main_multilingual_generation": {
       "results": {
-        "qwen2_5_1_5b_sparse_parallel": {
-          "acc": 56.4,
-          "acc_bleu": 3.905937,
-          "bleu": 6.925419,
-          "de_acc": 4.0,
-          "de_acc_bleu": 0.042923,
-          "de_bleu": 1.073069,
-          "es_acc": 92.0,
-          "es_acc_bleu": 6.789101,
-          "es_bleu": 7.379457,
-          "fr_acc": 72.0,
-          "fr_acc_bleu": 4.995263,
-          "fr_bleu": 6.937865,
-          "identification_sentence_count": 50,
-          "ja_acc": 20.0,
-          "ja_acc_bleu": 0.0,
-          "ja_bleu": 0.0,
-          "language_accuracy": 56.4,
-          "selected_dimension_count": 400,
-          "training_free": 1,
-          "zh_acc": 94.0,
-          "zh_acc_bleu": 0.777735,
-          "zh_bleu": 0.827377
-        },
         "qwen2_5_1_5b_no_control": {
           "acc": 12.4,
           "acc_bleu": 2.614052,
@@ -49,6 +25,30 @@
           "zh_acc": 0.0,
           "zh_acc_bleu": 0.0,
           "zh_bleu": 0.0
+        },
+        "qwen2_5_1_5b_sparse_parallel": {
+          "acc": 56.4,
+          "acc_bleu": 3.905937,
+          "bleu": 6.925419,
+          "de_acc": 4.0,
+          "de_acc_bleu": 0.042923,
+          "de_bleu": 1.073069,
+          "es_acc": 92.0,
+          "es_acc_bleu": 6.789101,
+          "es_bleu": 7.379457,
+          "fr_acc": 72.0,
+          "fr_acc_bleu": 4.995263,
+          "fr_bleu": 6.937865,
+          "identification_sentence_count": 50,
+          "ja_acc": 20.0,
+          "ja_acc_bleu": 0.0,
+          "ja_bleu": 0.0,
+          "language_accuracy": 56.4,
+          "selected_dimension_count": 400,
+          "training_free": 1,
+          "zh_acc": 94.0,
+          "zh_acc_bleu": 0.777735,
+          "zh_bleu": 0.827377
         }
       }
     }
