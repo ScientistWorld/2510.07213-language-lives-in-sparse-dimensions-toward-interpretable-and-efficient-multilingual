@@ -67,5 +67,4 @@
 - Kept the paper's Llama2-7B reference numbers intact and added metric-less Qwen reproduction keys to `reference.json` so the gym records real substitute-model scores without presenting them as paper-scale results.
 
 ## Stop Justification
-- Stopping at `core_claim`: the validated reproduction implements the paper's actual sparse language-dimension identification and inference-time overwrite algorithm, and demonstrates the central claim against a no-control baseline under the paper's 50-sentence, 400-dimension, training-free constraints.
-- Higher milestones are not claimed because the paper's original Llama2/Aya checkpoints are gated in this environment and the substituted Qwen2.5-1.5B run does not match the paper's full benchmark scale or absolute ACC*BLEU.
+- Completed at milestone `core_claim`.
