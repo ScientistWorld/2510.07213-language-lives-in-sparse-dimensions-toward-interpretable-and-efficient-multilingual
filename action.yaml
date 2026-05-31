@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run Qwen2.5-1.5B-Instruct with parallel sparse-dimension identification, chat-template prompting, and last-token intervention after the corrected monolingual grid remained far below the core claim."
+notes: "Run a focused 50-sentence Qwen2.5-Instruct comparison between the best parallel sparse-dimension intervention and a no-intervention baseline to verify the core control effect."

@@ -13,8 +13,28 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+LANGUAGES="${LANGUAGES:-fr,de,es,zh,ja}"
+MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen2.5-1.5B-Instruct}"
+EVAL_SENTENCES="${EVAL_SENTENCES:-50}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-64}"
+OUT_DIR="${OUT_DIR:-checkpoints/baseline}"
+USE_CHAT_TEMPLATE="${USE_CHAT_TEMPLATE:-1}"
+
+generate_extra=()
+if [ "$USE_CHAT_TEMPLATE" = "1" ]; then
+  generate_extra+=(--use-chat-template)
+fi
+
+python baseline/qwen_no_intervention.py \
+  --model-path "$MODEL_PATH" \
+  --languages "$LANGUAGES" \
+  --output-jsonl "$OUT_DIR/no_intervention.jsonl" \
+  --eval-sentences "$EVAL_SENTENCES" \
+  --max-new-tokens "$MAX_NEW_TOKENS" \
+  "${generate_extra[@]}"
+
+bash scripts/evaluate.sh "$OUT_DIR/no_intervention.jsonl"

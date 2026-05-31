@@ -47,4 +47,9 @@
 - Best candidate scored 24.0 ACC and 0.038 ACC*BLEU, still far below the paper's reported Llama2-7B monolingual ACC*BLEU of 16.67.
 - Prepared the next run to test the paper's parallel identification variant with chat-template generation for the substituted instruct checkpoint.
 
+### [2026-05-31 08:32] - method_runs
+- Job `55603b64-952` completed the parallel chat-template grid and validated `scores.json`.
+- Best candidate improved to 54.0 ACC and 4.946 ACC*BLEU while preserving the 50-sentence, 400-dimension, training-free constraints.
+- Added a no-intervention Qwen2.5-Instruct baseline and prepared a focused method-vs-baseline run before claiming `core_claim`.
+
 ## Stop Justification

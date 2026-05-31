@@ -14,11 +14,11 @@ Continuation audit on 2026-05-31 found that the first method job had not produce
 
 `scoring/reference.json` records the paper's Llama2-7B Table 2 multilingual generation control values for Neuron-Kojima, Neuron-Tang, Ours (Monolingual), and Ours (Parallel), with ACC*BLEU derived as `ACC * BLEU / 100`.
 
-The current real reproduced score in `scoring/scores.json` is the corrected last-token monolingual Qwen2.5-1.5B-Instruct run: 24.0 ACC, 0.159 BLEU, and 0.038 ACC*BLEU. This is a valid `method_runs` result but not evidence for the paper's core claim.
+The current real reproduced score in `scoring/scores.json` is the parallel Qwen2.5-1.5B-Instruct chat-template run: 54.0 ACC, 9.159 BLEU, and 4.946 ACC*BLEU. This is substantially stronger than the earlier monolingual run but remains below the paper's Llama2-7B parallel ACC*BLEU of 16.58.
 
 ## Remaining
 
-The next compute job runs the paper's parallel identification variant on FLORES-200 with Qwen2.5-1.5B-Instruct. It also applies the model's chat template before generation, because raw prompts to the instruct checkpoint were producing malformed continuations even after the intervention hook was corrected.
+The next compute job runs a focused 50-sentence evaluation of the best discovered parallel intervention setting against a no-intervention Qwen2.5-Instruct baseline on the same FLORES-200 devtest slice. This will establish whether the sparse intervention, rather than the substituted model and prompt alone, is responsible for the observed target-language control.
 
 ## Issues
 
@@ -39,6 +39,8 @@ Job `846e43b3-31a` completed the top-400 alpha grid, but the best candidate stil
 Job `d114ebeb-13a` was killed by the one-hour test-job timeout after completing most of the Qwen3-1.7B layer/alpha grid. The completed candidates were worse than Qwen2.5, with best observed ACC*BLEU 0.085, and the generations remained corrupted. The implementation was then corrected to apply the sparse overwrite to the current/last token hidden vector by default rather than every prompt token position, matching the paper's single-vector intervention equation more closely. The next run switches back to Qwen2.5-1.5B-Instruct with this corrected hook and a smaller layer/alpha grid.
 
 Job `30b215c6-067` completed the corrected last-token monolingual grid on Qwen2.5-1.5B-Instruct. The best candidate was layer 19 with alpha 0.2, scoring 24.0 ACC, 0.159 BLEU, and 0.038 ACC*BLEU. This confirms the implementation runs cleanly and preserves the paper's constraints (50 identification sentences, 400 selected dimensions, training-free), but the result is still far below the paper's Llama2-7B monolingual ACC*BLEU of 16.67 and does not support `core_claim`.
+
+Job `55603b64-952` completed the parallel chat-template grid. The best candidate was layer 19 with alpha 0.1, scoring 54.0 ACC, 9.159 BLEU, and 4.946 ACC*BLEU. French, Chinese, and Spanish showed clear target-language behavior, but German remained at 0 ACC and Japanese BLEU was 0 on detected target-language outputs. A no-intervention baseline is now implemented so the next run can quantify the intervention effect directly.
 
 ## Deviations from Paper
 
