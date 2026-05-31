@@ -15,15 +15,16 @@ cd /home/user
 
 MODE="${MODE:-monolingual}"
 LANGUAGES="${LANGUAGES:-fr,de,es,zh,ja}"
-MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen3-1.7B}"
+MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen2.5-1.5B-Instruct}"
 OUT_DIR="${OUT_DIR:-checkpoints/language_dimensions}"
 IDENTIFICATION_SENTENCES="${IDENTIFICATION_SENTENCES:-50}"
 EVAL_SENTENCES="${EVAL_SENTENCES:-10}"
 TOP_K="${TOP_K:-400}"
 ANCHOR_LAYER="${ANCHOR_LAYER:-20}"
-INTERVENTION_LAYERS="${INTERVENTION_LAYERS:-9 13 17 21 25}"
+INTERVENTION_LAYERS="${INTERVENTION_LAYERS:-17 19 21}"
+INTERVENTION_POSITION="${INTERVENTION_POSITION:-last}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-64}"
-ALPHAS="${ALPHAS:-0.01 0.02 0.05 0.1 0.2 0.4}"
+ALPHAS="${ALPHAS:-0.1 0.2 0.4 0.8}"
 
 mkdir -p "$OUT_DIR" tmp/tuning
 
@@ -45,8 +46,8 @@ best_scores=""
 for layer in $INTERVENTION_LAYERS; do
   for alpha in $ALPHAS; do
     alpha_tag="${alpha//./p}"
-    predictions="$OUT_DIR/predictions_${MODE}_layer_${layer}_alpha_${alpha_tag}.jsonl"
-    scores_tmp="tmp/tuning/scores_${MODE}_layer_${layer}_alpha_${alpha_tag}.json"
+    predictions="$OUT_DIR/predictions_${MODE}_${INTERVENTION_POSITION}_layer_${layer}_alpha_${alpha_tag}.jsonl"
+    scores_tmp="tmp/tuning/scores_${MODE}_${INTERVENTION_POSITION}_layer_${layer}_alpha_${alpha_tag}.json"
 
     python method/language_dimensions.py generate \
       --mode "$MODE" \
@@ -57,13 +58,14 @@ for layer in $INTERVENTION_LAYERS; do
       --eval-sentences "$EVAL_SENTENCES" \
       --alpha "$alpha" \
       --intervention-layer "$layer" \
+      --intervention-position "$INTERVENTION_POSITION" \
       --max-new-tokens "$MAX_NEW_TOKENS"
 
     python eval/evaluate_generation_control.py \
       --input "$predictions" \
       --output "$scores_tmp" \
       --fasttext-model data/downloads/fasttext/lid.176.ftz \
-      --experiments-md tmp/tuning/EXPERIMENTS_${MODE}_layer_${layer}_alpha_${alpha_tag}.md \
+      --experiments-md tmp/tuning/EXPERIMENTS_${MODE}_${INTERVENTION_POSITION}_layer_${layer}_alpha_${alpha_tag}.md \
       --pretty
 
     score="$(python - "$scores_tmp" <<'PY'
@@ -73,6 +75,7 @@ result = data["experiments"]["main_multilingual_generation"]["results"]["llama2_
 print(result.get("acc_bleu", 0.0))
 PY
 )"
+    echo "candidate mode=$MODE position=$INTERVENTION_POSITION layer=$layer alpha=$alpha acc_bleu=$score"
 
     is_better="$(python - "$score" "$best_score" <<'PY'
 import sys
@@ -91,9 +94,9 @@ done
 
 cp "$best_predictions" "$OUT_DIR/predictions_${MODE}.jsonl"
 cp "$best_scores" scoring/scores.json
-python - "$best_alpha" "$best_layer" "$best_score" "$best_predictions" > "$OUT_DIR/best_run.json" <<'PY'
+python - "$best_alpha" "$best_layer" "$INTERVENTION_POSITION" "$best_score" "$best_predictions" > "$OUT_DIR/best_run.json" <<'PY'
 import json, sys
-print(json.dumps({"alpha": float(sys.argv[1]), "intervention_layer": int(sys.argv[2]), "acc_bleu": float(sys.argv[3]), "predictions": sys.argv[4]}, indent=2))
+print(json.dumps({"alpha": float(sys.argv[1]), "intervention_layer": int(sys.argv[2]), "intervention_position": sys.argv[3], "acc_bleu": float(sys.argv[4]), "predictions": sys.argv[5]}, indent=2))
 PY
 
 python validate.py --compare

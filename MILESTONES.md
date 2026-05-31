@@ -37,4 +37,9 @@
 - Best Qwen2.5-1.5B-Instruct candidate scored 18.0 ACC and 0.026 ACC*BLEU, so `core_claim` remains unsupported.
 - Switched the next run to cached Qwen3-1.7B after verifying Aya23-8B is gated, and broadened the tuning grid over intervention layer plus smaller scaling coefficients to avoid the observed generation corruption.
 
+### [2026-05-31 07:45] - method_runs
+- Job `d114ebeb-13a` timed out after finishing most of the Qwen3-1.7B grid; best completed candidate scored only 0.085 ACC*BLEU.
+- Diagnosed a likely over-broad hook: the implementation overwrote selected dimensions at every token position, causing severe generation corruption.
+- Patched generation to overwrite only the current/last token hidden vector by default, while keeping an `all` option for comparison.
+
 ## Stop Justification

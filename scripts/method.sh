@@ -12,12 +12,13 @@ cd /home/user
 
 MODE="${1:-monolingual}"
 LANGUAGES="${LANGUAGES:-fr,de,es,zh,ja}"
-MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen3-1.7B}"
+MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen2.5-1.5B-Instruct}"
 TOP_K="${TOP_K:-400}"
 IDENTIFICATION_SENTENCES="${IDENTIFICATION_SENTENCES:-50}"
 EVAL_SENTENCES="${EVAL_SENTENCES:-10}"
-ALPHA="${ALPHA:-0.05}"
-INTERVENTION_LAYER="${INTERVENTION_LAYER:-21}"
+ALPHA="${ALPHA:-0.4}"
+INTERVENTION_LAYER="${INTERVENTION_LAYER:-19}"
+INTERVENTION_POSITION="${INTERVENTION_POSITION:-last}"
 ANCHOR_LAYER="${ANCHOR_LAYER:-20}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-96}"
 OUT_DIR="${OUT_DIR:-checkpoints/language_dimensions}"
@@ -40,6 +41,7 @@ python method/language_dimensions.py generate \
   --eval-sentences "$EVAL_SENTENCES" \
   --alpha "$ALPHA" \
   --intervention-layer "$INTERVENTION_LAYER" \
+  --intervention-position "$INTERVENTION_POSITION" \
   --max-new-tokens "$MAX_NEW_TOKENS"
 
 bash scripts/evaluate.sh "$OUT_DIR/predictions_${MODE}.jsonl"

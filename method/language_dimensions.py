@@ -139,7 +139,14 @@ def build_prompt(source: str) -> str:
     )
 
 
-def attach_intervention(model, layer: int, indices: torch.Tensor, values: torch.Tensor, alpha: float):
+def attach_intervention(
+    model,
+    layer: int,
+    indices: torch.Tensor,
+    values: torch.Tensor,
+    alpha: float,
+    position: str,
+):
     block = model.model.layers[layer]
     indices = indices.to(dtype=torch.long)
     if values.numel() != indices.numel():
@@ -154,7 +161,17 @@ def attach_intervention(model, layer: int, indices: torch.Tensor, values: torch.
             rest = None
         local_indices = indices.to(device=hidden.device)
         local_values = values.to(device=hidden.device, dtype=hidden.dtype) * alpha
-        hidden[..., local_indices] = local_values
+        if position == "all":
+            hidden[..., local_indices] = local_values
+        elif position == "last":
+            if hidden.dim() == 3:
+                hidden[:, -1, local_indices] = local_values
+            elif hidden.dim() == 2:
+                hidden[-1, local_indices] = local_values
+            else:
+                raise ValueError(f"unsupported hidden shape for last-position intervention: {tuple(hidden.shape)}")
+        else:
+            raise ValueError(f"unknown intervention position: {position}")
         if rest is None:
             return hidden
         return (hidden, *rest)
@@ -185,6 +202,7 @@ def generate(args: argparse.Namespace) -> None:
                     artifact["indices"],
                     artifact.get("target_selected_mean", artifact["target_final_mean"]),
                     args.alpha,
+                    args.intervention_position,
                 )
                 try:
                     with torch.inference_mode():
@@ -241,6 +259,7 @@ def main() -> None:
     p_generate.add_argument("--eval-sentences", type=int, default=20)
     p_generate.add_argument("--intervention-layer", type=int, default=19)
     p_generate.add_argument("--alpha", type=float, default=0.4)
+    p_generate.add_argument("--intervention-position", choices=["last", "all"], default="last")
     p_generate.add_argument("--max-prompt-length", type=int, default=512)
     p_generate.add_argument("--max-new-tokens", type=int, default=96)
     p_generate.set_defaults(func=generate)

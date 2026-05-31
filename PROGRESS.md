@@ -34,6 +34,8 @@ Job `e0f25a94-29d` failed before completing the first alpha candidate. `device_m
 
 Job `846e43b3-31a` completed the top-400 alpha grid, but the best candidate still reached only 18.0 ACC and 0.026 ACC*BLEU. The outputs show severe degeneration under Qwen2.5-1.5B-Instruct. Aya23-8B, one of the paper's evaluated models, is gated from this environment, so the next run switches to the cached Qwen3-1.7B base model while preserving the same sparse-dimension overwrite algorithm. Because the failed outputs look like over-strong hidden-state forcing, the Qwen3 run sweeps both intervention layers and smaller scaling coefficients before selecting the best ACC*BLEU.
 
+Job `d114ebeb-13a` was killed by the one-hour test-job timeout after completing most of the Qwen3-1.7B layer/alpha grid. The completed candidates were worse than Qwen2.5, with best observed ACC*BLEU 0.085, and the generations remained corrupted. The implementation was then corrected to apply the sparse overwrite to the current/last token hidden vector by default rather than every prompt token position, matching the paper's single-vector intervention equation more closely. The next run switches back to Qwen2.5-1.5B-Instruct with this corrected hook and a smaller layer/alpha grid.
+
 ## Deviations from Paper
 
 <!-- Do not edit this section unless you deviated from the paper's original setup.

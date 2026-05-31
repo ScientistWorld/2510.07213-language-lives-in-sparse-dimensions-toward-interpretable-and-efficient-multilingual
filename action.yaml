@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run a Qwen3-1.7B top-400 monolingual layer/alpha grid with smaller intervention strengths after Qwen2.5 outputs corrupted under the paper's Llama2-tuned alpha."
+notes: "Run Qwen2.5-1.5B-Instruct with the corrected last-token sparse intervention hook on a smaller layer/alpha grid to test whether the previous corruption came from overwriting every token position."
