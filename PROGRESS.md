@@ -32,6 +32,8 @@ Job `4d494856-f48` scored those generations successfully. The first reproduced c
 
 Job `e0f25a94-29d` failed before completing the first alpha candidate. `device_map="auto"` placed the hooked transformer layer on a different CUDA device than the first model parameter, so the intervention tensors were created on the wrong device. The hook now moves the sparse indices and values to the actual hidden-state device at hook time.
 
+Job `846e43b3-31a` completed the top-400 alpha grid, but the best candidate still reached only 18.0 ACC and 0.026 ACC*BLEU. The outputs show severe degeneration under Qwen2.5-1.5B-Instruct. Aya23-8B, one of the paper's evaluated models, is gated from this environment, so the next run switches to the cached Qwen3-1.7B base model while preserving the same sparse-dimension overwrite algorithm. Because the failed outputs look like over-strong hidden-state forcing, the Qwen3 run sweeps both intervention layers and smaller scaling coefficients before selecting the best ACC*BLEU.
+
 ## Deviations from Paper
 
 <!-- Do not edit this section unless you deviated from the paper's original setup.
@@ -52,5 +54,7 @@ Job `e0f25a94-29d` failed before completing the first alpha candidate. `device_m
      the paper you implemented? If not, you replaced the method. -->
 
 The paper evaluates Llama2-7B/13B, Llama3.1-8B, and Aya23-8B. The initial job uses Qwen2.5-1.5B-Instruct because the original Llama2 weights are gated and the cached Qwen model is small enough for a fast smoke reproduction. This changes the model resource, not the algorithm: the same hidden-state mean-difference Top-K selection and dimension-overwrite intervention are used.
+
+After Qwen2.5-1.5B-Instruct produced degenerate generations, the next iteration uses the cached Qwen3-1.7B base model. This remains a model-resource substitution; the intervention procedure, identification data count, top-K selection, and evaluation protocol remain unchanged. Direct checks against Hugging Face showed the paper's Aya23-8B model redirects to a gated repository requiring credentials.
 
 The initial job uses `top_k=200` rather than 400 to keep the selected fraction comparable on a smaller model and reduce first-run risk. If results are weak, the next iteration should try `top_k=400` and a small alpha/layer grid.

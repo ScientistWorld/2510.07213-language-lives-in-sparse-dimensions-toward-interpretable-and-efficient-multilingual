@@ -9,9 +9,9 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: ~3.0 GB for Qwen2.5-1.5B-Instruct,
-# plus 26 MB for FLORES-200 and 1 MB for fastText language ID.
-# Estimated disk usage after extraction: ~3.2 GB.
+# Estimated total download size: ~6.8 GB for Qwen2.5-1.5B-Instruct and
+# Qwen3-1.7B, plus 26 MB for FLORES-200 and 1 MB for fastText language ID.
+# Estimated disk usage after extraction: ~7.1 GB.
 #
 # This script writes only to workspace-local paths so a fresh clone can
 # reproduce the environment without machine-specific caches.
@@ -39,4 +39,9 @@ fi
 if [ ! -d data/downloads/Qwen2.5-1.5B-Instruct ]; then
   huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
     --local-dir data/downloads/Qwen2.5-1.5B-Instruct
+fi
+
+if [ ! -d data/downloads/Qwen3-1.7B ]; then
+  huggingface-cli download Qwen/Qwen3-1.7B \
+    --local-dir data/downloads/Qwen3-1.7B
 fi

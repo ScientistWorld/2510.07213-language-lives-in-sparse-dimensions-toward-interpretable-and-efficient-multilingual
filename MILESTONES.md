@@ -32,4 +32,9 @@
 - Job `e0f25a94-29d` failed before finishing the first alpha candidate because model sharding put the intervention layer on a different CUDA device.
 - Patched the forward hook to place sparse intervention tensors on the hidden-state device for each hooked call.
 
+### [2026-05-31 07:05] - method_runs
+- Job `846e43b3-31a` completed the top-400 alpha grid and validated `scores.json`.
+- Best Qwen2.5-1.5B-Instruct candidate scored 18.0 ACC and 0.026 ACC*BLEU, so `core_claim` remains unsupported.
+- Switched the next run to cached Qwen3-1.7B after verifying Aya23-8B is gated, and broadened the tuning grid over intervention layer plus smaller scaling coefficients to avoid the observed generation corruption.
+
 ## Stop Justification
