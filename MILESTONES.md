@@ -20,4 +20,4 @@
 - On the substituted Qwen2.5-1.5B-Instruct checkpoint, the sparse parallel intervention improved target-language accuracy from 12.4% to 56.4% while preserving the 50 identification sentence, 400 selected dimension, and training-free constraints.
 
 ## Stop Justification
-- Completed at milestone `core_claim`. Higher milestones would require additional GPU budget and either access to the paper's gated Llama2/Aya checkpoints or further per-language tuning on substituted open checkpoints.
+- Completed at milestone `core_claim`.

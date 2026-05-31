@@ -69,13 +69,17 @@ The main paper setting uses 50 FLORES-200 development sentences or sentence pair
 
 ## Baselines and Targets
 
-The main reference target is Table 2's Llama2-7B multilingual generation control setting averaged over English-to-French, German, Chinese, Japanese, and Spanish. The key comparisons are Neuron-Kojima, Neuron-Tang, and the paper's two reported identification regimes: monolingual and parallel. Reference values are recorded in `scoring/reference.json`.
+The paper reference target is Table 2's Llama2-7B multilingual generation control setting averaged over English-to-French, German, Chinese, Japanese, and Spanish. The key paper comparisons are Neuron-Kojima, Neuron-Tang, and the paper's two reported identification regimes: monolingual and parallel. Reference values are recorded in `scoring/reference.json`.
+
+The packaged core reproduction uses the same task, languages, metrics, low-resource identification budget, and no-training constraints, but fixes the runnable benchmark to Qwen2.5-1.5B-Instruct because the paper's Llama2/Aya checkpoints are gated in this environment. It scores the sparse control method against a no-control baseline on the same substituted checkpoint.
 
 ## Evaluation Protocol
 
 Use the multilingual generation control prompt format from the paper's benchmark: an English sentence is given in a translation-style prompt with the target-language field left underspecified. Evaluate the generated output against the intended language direction.
 
-For each target language, evaluate on the same 100 sampled test sentences per available dataset from FLORES-200, IWSLT2017, and WMT, omitting dataset-language pairs that are unavailable and averaging over the remaining datasets. Language success is judged with a fastText language identification classifier using a confidence threshold of 0.5. Report each target language and the overall average. For fair comparison, keep the pretrained model family, test samples, target languages, decoding policy, and identification-data budget fixed.
+For direct paper reproduction, evaluate on the same 100 sampled test sentences per available dataset from FLORES-200, IWSLT2017, and WMT, omitting dataset-language pairs that are unavailable and averaging over the remaining datasets.
+
+For the packaged core benchmark in this workspace, evaluate 50 FLORES-200 devtest sentences per target language. Language success is judged with the fastText language identification classifier using a confidence threshold of 0.5; the evaluator now fails if this configured detector is unavailable, so scores do not silently switch to a different detector. Report each target language and the overall average. For fair comparison within this gym, keep the substituted pretrained model, test samples, target languages, decoding policy, and identification-data budget fixed.
 
 ---
 
@@ -197,12 +201,37 @@ For each target language, evaluate on the same 100 sampled test sentences per av
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 8m | **GPU**: 0.0h
+- **Jobs**: 12 total (7 completed, 5 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 09:16] - method_runs
+- Continuation audit confirmed the code implements the paper's sparse language-dimension algorithm, but found packaging issues: the runnable benchmark uses a substituted Qwen2.5 checkpoint and reduced FLORES-only evaluation while some docs still described the direct paper-scale Llama2/FLORES-IWSLT-WMT protocol.
+- Updated the benchmark docs to distinguish direct paper reproduction from the packaged substituted-checkpoint protocol, and changed authoritative evaluation to require the configured fastText detector instead of silently falling back.
+- Submitting a CPU validation job before restoring `core_claim` under the stricter evaluator.
+
+### [2026-05-31 09:18] - core_claim
+- CPU validation job `b16f1d08-76b` reran `scripts/evaluate.sh` on the existing core generation artifacts with the stricter fastText detector requirement and exited successfully.
+- The job wrote `scoring/scores.json` with `language_detector` metadata set to `fasttext_lid_176_threshold_0.5`, then passed `python validate.py --compare`.
+- Restored `core_claim` for the packaged substituted-checkpoint reproduction: the implemented sparse-dimension intervention improves target-language accuracy over the no-control baseline while preserving the fixed 50-sentence, 400-dimension, training-free constraints.
+
+### [2026-05-31 09:10] - core_claim
+- Verified the implementation runs the paper's actual sparse language-dimension method end-to-end: corpus hidden-state means, Top-K dimension selection, and inference-time sparse overwrite intervention.
+- Final GPU job `0e6e6d7d-991` completed `scripts/reproduce.sh`, reran the method and no-control baseline, evaluated their JSONL outputs, and passed `python validate.py --compare`.
+- On the substituted Qwen2.5-1.5B-Instruct checkpoint, the sparse parallel intervention improved target-language accuracy from 12.4% to 56.4% while preserving the 50 identification sentence, 400 selected dimension, and training-free constraints.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
