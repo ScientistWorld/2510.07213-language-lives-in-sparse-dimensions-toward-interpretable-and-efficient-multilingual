@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -8,6 +8,11 @@
 - Continuation audit confirmed the code implements the paper's sparse language-dimension algorithm, but found packaging issues: the runnable benchmark uses a substituted Qwen2.5 checkpoint and reduced FLORES-only evaluation while some docs still described the direct paper-scale Llama2/FLORES-IWSLT-WMT protocol.
 - Updated the benchmark docs to distinguish direct paper reproduction from the packaged substituted-checkpoint protocol, and changed authoritative evaluation to require the configured fastText detector instead of silently falling back.
 - Submitting a CPU validation job before restoring `core_claim` under the stricter evaluator.
+
+### [2026-05-31 09:18] - core_claim
+- CPU validation job `b16f1d08-76b` reran `scripts/evaluate.sh` on the existing core generation artifacts with the stricter fastText detector requirement and exited successfully.
+- The job wrote `scoring/scores.json` with `language_detector` metadata set to `fasttext_lid_176_threshold_0.5`, then passed `python validate.py --compare`.
+- Restored `core_claim` for the packaged substituted-checkpoint reproduction: the implemented sparse-dimension intervention improves target-language accuracy over the no-control baseline while preserving the fixed 50-sentence, 400-dimension, training-free constraints.
 
 ### [2026-05-31 09:10] - core_claim
 - Verified the implementation runs the paper's actual sparse language-dimension method end-to-end: corpus hidden-state means, Top-K dimension selection, and inference-time sparse overwrite intervention.

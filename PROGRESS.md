@@ -18,6 +18,8 @@ Job `0e6e6d7d-991` completed the end-to-end GPU reproduction successfully on 202
 
 Continuation audit on 2026-05-31 09:16 UTC found documentation mismatches between the paper-scale Llama2/FLORES-IWSLT-WMT protocol and the actual packaged Qwen2.5/FLORES-only benchmark. The implementation remains the paper's sparse-dimension algorithm, but `briefing/evaluation.md`, `scoring/CONSTRAINTS.md`, and `scoring/TARGETS.md` now distinguish direct paper reproduction from the runnable substituted-checkpoint benchmark.
 
+CPU validation job `b16f1d08-76b` completed successfully on 2026-05-31. It reran `scripts/evaluate.sh` on `checkpoints/core_claim_generations.jsonl` inside the container, confirmed the authoritative fastText detector path, rewrote `scoring/scores.json` with detector metadata, and passed `python validate.py --compare`.
+
 ## Results
 
 `scoring/reference.json` records the paper's Llama2-7B Table 2 multilingual generation control values for Neuron-Kojima, Neuron-Tang, Ours (Monolingual), and Ours (Parallel), with ACC*BLEU derived as `ACC * BLEU / 100`.
@@ -28,7 +30,7 @@ The verified final job produced the same numbers and wrote artifacts to `checkpo
 
 ## Remaining
 
-Core-claim packaging is complete for the substituted-checkpoint benchmark once the post-audit CPU validation job confirms the stricter evaluator path. The score rows use reproduction-specific Qwen keys so validation does not compare substituted-checkpoint values directly against the paper's Llama2-7B values.
+Core-claim packaging is complete for the substituted-checkpoint benchmark. The score rows use reproduction-specific Qwen keys so validation does not compare substituted-checkpoint values directly against the paper's Llama2-7B values.
 
 Further progress toward `core_claim_plus` or higher would require additional GPU experiments, most likely per-language intervention tuning or access to the paper's original gated Llama2/Aya checkpoints.
 
@@ -58,7 +60,7 @@ Job `4a5ada22-7ac` completed the focused 50-sentence method-vs-baseline generati
 
 Job `0e6e6d7d-991` reran the final end-to-end reproduction after that metadata fix and completed successfully, confirming the packaged pipeline is usable from a fresh job invocation.
 
-Continuation audit found that the packaged benchmark documentation still described the paper-scale Llama2/FLORES-IWSLT-WMT setting too strongly, and that detector fallback could silently alter scores if fastText was unavailable. The docs now state the packaged Qwen2.5/FLORES-only protocol explicitly, and the evaluator now requires the configured fastText detector for authoritative scoring.
+Continuation audit found that the packaged benchmark documentation still described the paper-scale Llama2/FLORES-IWSLT-WMT setting too strongly, and that detector fallback could silently alter scores if fastText was unavailable. The docs now state the packaged Qwen2.5/FLORES-only protocol explicitly, and the evaluator now requires the configured fastText detector for authoritative scoring. Job `b16f1d08-76b` verified this stricter path in the container.
 
 ## Deviations from Paper
 
