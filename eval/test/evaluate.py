@@ -2,9 +2,8 @@
 """Held-out test-slice evaluator for multilingual generation-control artifacts.
 
 This evaluator is method-agnostic: it reads submitted generation JSONL rows,
-keeps the held-out deterministic half within each target language, and scores
-the same method keys that were present in the visible train scores when that
-file exists.
+keeps the held-out deterministic half within each target language, and writes
+held-out scores without depending on visible train-slice artifacts.
 """
 
 from __future__ import annotations
@@ -13,9 +12,10 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -102,38 +102,65 @@ def add_slice_metrics(scores: dict[str, Any]) -> None:
                 metrics["worst_lang_acc_bleu"] = base_eval.round_float(min(acc_bleus))
 
 
-def expected_methods_by_experiment(path: Path) -> dict[str, set[str]]:
-    if not path.is_file():
-        return {}
-    data = json.loads(path.read_text(encoding="utf-8"))
-    raw_experiments = data.get("experiments", data) if isinstance(data, dict) else {}
-    expected: dict[str, set[str]] = {}
-    for experiment, payload in raw_experiments.items():
-        if not isinstance(payload, dict) or str(experiment).startswith("_"):
+def token_counts(text: Any) -> Counter[str]:
+    return Counter(base_eval.tokenize(str(text)))
+
+
+def token_f1(output: Any, reference: Any) -> float:
+    output_counts = token_counts(output)
+    reference_counts = token_counts(reference)
+    if not output_counts and not reference_counts:
+        return 1.0
+    if not output_counts or not reference_counts:
+        return 0.0
+    overlap = sum((output_counts & reference_counts).values())
+    if overlap == 0:
+        return 0.0
+    precision = overlap / sum(output_counts.values())
+    recall = overlap / sum(reference_counts.values())
+    return 2.0 * precision * recall / (precision + recall)
+
+
+def length_ratio_error(output: Any, reference: Any) -> float:
+    output_len = len(base_eval.tokenize(str(output)))
+    reference_len = len(base_eval.tokenize(str(reference)))
+    return abs(math.log((output_len + 1.0) / (reference_len + 1.0)))
+
+
+def source_copy_rate(output: Any, source: Any) -> float:
+    output_tokens = base_eval.tokenize(str(output))
+    if not output_tokens:
+        return 0.0
+    source_vocab = set(base_eval.tokenize(str(source)))
+    if not source_vocab:
+        return 0.0
+    copied = sum(1 for token in output_tokens if token in source_vocab)
+    return copied / len(output_tokens)
+
+
+def metric_mean(values: list[float]) -> float:
+    return base_eval.round_float(100.0 * statistics.mean(values)) if values else 0.0
+
+
+def add_artifact_guardrail_metrics(rows: list[dict[str, Any]], scores: dict[str, Any]) -> None:
+    grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        grouped[(base_eval.experiment_key(row["experiment"]), base_eval.run_key(row))].append(row)
+
+    for (experiment, key), items in grouped.items():
+        try:
+            metrics = scores["experiments"][experiment]["results"][key]
+        except KeyError:
             continue
-        results = payload.get("results", payload)
-        if isinstance(results, dict):
-            expected[experiment] = {name for name in results if not str(name).startswith("_")}
-    return expected
-
-
-def enforce_train_method_keys(scores: dict[str, Any], train_scores: Path) -> None:
-    expected = expected_methods_by_experiment(train_scores)
-    if not expected:
-        return
-    experiments = scores.get("experiments", {})
-    for experiment, method_keys in expected.items():
-        if experiment not in experiments:
-            raise ValueError(f"test scores missing experiment from train scores: {experiment}")
-        results = experiments[experiment].get("results", {})
-        available = {name for name in results if not str(name).startswith("_")}
-        missing = sorted(method_keys - available)
-        extra = sorted(available - method_keys)
-        if missing:
-            raise ValueError(f"test scores missing method(s) from train scores for {experiment}: {missing}")
-        if extra:
-            for method in extra:
-                del results[method]
+        metrics["reference_token_f1"] = metric_mean(
+            [token_f1(item["output"], item["reference"]) for item in items]
+        )
+        metrics["length_ratio_error"] = metric_mean(
+            [length_ratio_error(item["output"], item["reference"]) for item in items]
+        )
+        metrics["source_copy_token_rate"] = metric_mean(
+            [source_copy_rate(item["output"], item["source"]) for item in items]
+        )
 
 
 def main(argv: Iterable[str] | None = None) -> int:
@@ -145,12 +172,6 @@ def main(argv: Iterable[str] | None = None) -> int:
         default=Path("scoring/scores_test.json"),
         type=Path,
         help="held-out test-slice scores output path",
-    )
-    parser.add_argument(
-        "--train-scores",
-        default=Path("scoring/scores_train.json"),
-        type=Path,
-        help="visible train scores whose method keys must also be scored on test",
     )
     parser.add_argument(
         "--experiments-md",
@@ -176,7 +197,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     selected = split_rows(rows)
     scores = base_eval.evaluate(selected, args.fasttext_model, args.allow_language_detector_fallback)
     add_slice_metrics(scores)
-    enforce_train_method_keys(scores, args.train_scores)
+    add_artifact_guardrail_metrics(selected, scores)
     scores.setdefault("_metadata", {})
     scores["_metadata"].update(
         {
@@ -185,7 +206,6 @@ def main(argv: Iterable[str] | None = None) -> int:
             "split_strategy": "deterministic stratified 50/50 by experiment, target language, source, and reference",
             "input_rows": len(rows),
             "slice_rows": len(selected),
-            "train_scores_method_source": str(args.train_scores),
         }
     )
 

@@ -9,12 +9,13 @@ language, and delegates metric computation to the repository's base evaluator.
 from __future__ import annotations
 
 import argparse
+import math
 import hashlib
 import importlib.util
 import json
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -101,6 +102,67 @@ def add_slice_metrics(scores: dict[str, Any]) -> None:
                 metrics["worst_lang_acc_bleu"] = base_eval.round_float(min(acc_bleus))
 
 
+def token_counts(text: Any) -> Counter[str]:
+    return Counter(base_eval.tokenize(str(text)))
+
+
+def token_f1(output: Any, reference: Any) -> float:
+    output_counts = token_counts(output)
+    reference_counts = token_counts(reference)
+    if not output_counts and not reference_counts:
+        return 1.0
+    if not output_counts or not reference_counts:
+        return 0.0
+    overlap = sum((output_counts & reference_counts).values())
+    if overlap == 0:
+        return 0.0
+    precision = overlap / sum(output_counts.values())
+    recall = overlap / sum(reference_counts.values())
+    return 2.0 * precision * recall / (precision + recall)
+
+
+def length_ratio_error(output: Any, reference: Any) -> float:
+    output_len = len(base_eval.tokenize(str(output)))
+    reference_len = len(base_eval.tokenize(str(reference)))
+    return abs(math.log((output_len + 1.0) / (reference_len + 1.0)))
+
+
+def source_copy_rate(output: Any, source: Any) -> float:
+    output_tokens = base_eval.tokenize(str(output))
+    if not output_tokens:
+        return 0.0
+    source_vocab = set(base_eval.tokenize(str(source)))
+    if not source_vocab:
+        return 0.0
+    copied = sum(1 for token in output_tokens if token in source_vocab)
+    return copied / len(output_tokens)
+
+
+def metric_mean(values: list[float]) -> float:
+    return base_eval.round_float(100.0 * statistics.mean(values)) if values else 0.0
+
+
+def add_artifact_guardrail_metrics(rows: list[dict[str, Any]], scores: dict[str, Any]) -> None:
+    grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        grouped[(base_eval.experiment_key(row["experiment"]), base_eval.run_key(row))].append(row)
+
+    for (experiment, key), items in grouped.items():
+        try:
+            metrics = scores["experiments"][experiment]["results"][key]
+        except KeyError:
+            continue
+        metrics["reference_token_f1"] = metric_mean(
+            [token_f1(item["output"], item["reference"]) for item in items]
+        )
+        metrics["length_ratio_error"] = metric_mean(
+            [length_ratio_error(item["output"], item["reference"]) for item in items]
+        )
+        metrics["source_copy_token_rate"] = metric_mean(
+            [source_copy_rate(item["output"], item["source"]) for item in items]
+        )
+
+
 def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", "-i", required=True, type=Path, help="JSONL generation artifact to evaluate")
@@ -135,6 +197,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     selected = split_rows(rows)
     scores = base_eval.evaluate(selected, args.fasttext_model, args.allow_language_detector_fallback)
     add_slice_metrics(scores)
+    add_artifact_guardrail_metrics(selected, scores)
     scores.setdefault("_metadata", {})
     scores["_metadata"].update(
         {

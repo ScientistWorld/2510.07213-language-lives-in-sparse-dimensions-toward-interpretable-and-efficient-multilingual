@@ -16,7 +16,6 @@ mkdir -p scoring
 python3 eval/test/evaluate.py \
   --input "$INPUT" \
   --output "$OUTPUT" \
-  --train-scores scoring/scores_train.json \
   --fasttext-model data/downloads/fasttext/lid.176.ftz \
   --experiments-md scoring/EXPERIMENTS.md \
   --pretty
