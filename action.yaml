@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Run the paper's training-free language-specific dimension method on FLORES-200 with Qwen2.5-1.5B-Instruct to verify end-to-end execution and generate first real scores."
+notes: "Retry after fixing the sparse-dimension hook shape bug; expect end-to-end generation artifacts and scoring for the monolingual language-dimension method."

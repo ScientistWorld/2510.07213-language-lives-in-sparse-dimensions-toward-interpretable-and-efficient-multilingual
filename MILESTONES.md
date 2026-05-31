@@ -13,4 +13,9 @@
 - Fixed evaluation wiring so `scripts/evaluate.sh` uses the downloaded fastText language-ID model before fallback detectors.
 - Standalone evaluator smoke test succeeded on `data/example_generations.jsonl`, but the paper method still needs a compute-node run.
 
+### [2026-05-31 06:20] - none
+- Job `e2bde4b4-432` completed sparse language-dimension identification for all five target languages.
+- Generation failed before writing predictions because the intervention hook assigned a full hidden vector into the selected sparse dimensions.
+- Patched the hook to apply selected target-language mean values and resubmitted for end-to-end generation and scoring.
+
 ## Stop Justification

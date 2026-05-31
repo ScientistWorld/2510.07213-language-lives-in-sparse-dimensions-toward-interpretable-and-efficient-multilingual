@@ -24,6 +24,8 @@ The original Llama2 family is gated and not available in the current shared mode
 
 No logs or checkpoint artifacts were present during continuation audit, and `action.yaml` had been changed to `done`; this turn resets it to submit a real GPU job.
 
+Job `e2bde4b4-432` completed the language-dimension identification phase and wrote one artifact per target language, but generation failed before producing predictions. The failure was a hook shape bug: the code assigned a full hidden vector to the sparse selected-dimension slice. The hook now uses the selected target-language mean values, with compatibility for artifacts saved before this fix.
+
 ## Deviations from Paper
 
 <!-- Do not edit this section unless you deviated from the paper's original setup.

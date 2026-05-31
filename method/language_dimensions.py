@@ -119,6 +119,7 @@ def identify(args: argparse.Namespace) -> None:
             "mode": args.mode,
             "indices": topk,
             "target_final_mean": target_final,
+            "target_selected_mean": target_final[topk].cpu(),
             "diff": diff.cpu(),
             "model_path": str(args.model_path),
             "anchor_layer": args.anchor_layer,
@@ -140,8 +141,13 @@ def build_prompt(source: str) -> str:
 
 def attach_intervention(model, layer: int, indices: torch.Tensor, values: torch.Tensor, alpha: float):
     block = model.model.layers[layer]
-    indices = indices.to(next(model.parameters()).device)
-    values = values.to(next(model.parameters()).device, dtype=next(model.parameters()).dtype) * alpha
+    device = next(model.parameters()).device
+    dtype = next(model.parameters()).dtype
+    indices = indices.to(device=device, dtype=torch.long)
+    values = values.to(device=device, dtype=dtype)
+    if values.numel() != indices.numel():
+        values = values[indices]
+    values = values * alpha
 
     def hook(_module, _inputs, output):
         if isinstance(output, tuple):
@@ -179,7 +185,7 @@ def generate(args: argparse.Namespace) -> None:
                     model,
                     args.intervention_layer,
                     artifact["indices"],
-                    artifact["target_final_mean"],
+                    artifact.get("target_selected_mean", artifact["target_final_mean"]),
                     args.alpha,
                 )
                 try:
