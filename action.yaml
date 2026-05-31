@@ -1,8 +1,9 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+# This iteration writes files only — do NOT submit compute jobs.
+# Once you set action to 'done', STOP immediately.
+# Do NOT sleep, poll, or wait. The system reads this file
+# only after your turn ends.
+action: pending
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Continuation audit fixed documentation and evaluator issues, then CPU job b16f1d08-76b validated the stricter fastText evaluation path and passed python validate.py --compare. Core claim is restored for the packaged Qwen2.5 substituted-checkpoint reproduction."
+notes: ""
