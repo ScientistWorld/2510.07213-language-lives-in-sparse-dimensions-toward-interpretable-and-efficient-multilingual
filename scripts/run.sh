@@ -13,8 +13,12 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export TOKENIZERS_PARALLELISM=false
+export LANGUAGES="${LANGUAGES:-fr,de,es,zh,ja}"
+export IDENTIFICATION_SENTENCES="${IDENTIFICATION_SENTENCES:-50}"
+export EVAL_SENTENCES="${EVAL_SENTENCES:-20}"
+export TOP_K="${TOP_K:-200}"
+export ALPHA="${ALPHA:-0.4}"
+export INTERVENTION_LAYER="${INTERVENTION_LAYER:-19}"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/method.sh monolingual

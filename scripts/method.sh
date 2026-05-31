@@ -10,5 +10,34 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+MODE="${1:-monolingual}"
+LANGUAGES="${LANGUAGES:-fr,de,es,zh,ja}"
+MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen2.5-1.5B-Instruct}"
+TOP_K="${TOP_K:-200}"
+IDENTIFICATION_SENTENCES="${IDENTIFICATION_SENTENCES:-50}"
+EVAL_SENTENCES="${EVAL_SENTENCES:-20}"
+ALPHA="${ALPHA:-0.4}"
+INTERVENTION_LAYER="${INTERVENTION_LAYER:-19}"
+ANCHOR_LAYER="${ANCHOR_LAYER:-20}"
+OUT_DIR="${OUT_DIR:-checkpoints/language_dimensions}"
+
+python method/language_dimensions.py identify \
+  --mode "$MODE" \
+  --model-path "$MODEL_PATH" \
+  --languages "$LANGUAGES" \
+  --top-k "$TOP_K" \
+  --identification-sentences "$IDENTIFICATION_SENTENCES" \
+  --anchor-layer "$ANCHOR_LAYER" \
+  --output-dir "$OUT_DIR"
+
+python method/language_dimensions.py generate \
+  --mode "$MODE" \
+  --model-path "$MODEL_PATH" \
+  --languages "$LANGUAGES" \
+  --artifact-dir "$OUT_DIR" \
+  --output-jsonl "$OUT_DIR/predictions_${MODE}.jsonl" \
+  --eval-sentences "$EVAL_SENTENCES" \
+  --alpha "$ALPHA" \
+  --intervention-layer "$INTERVENTION_LAYER"
+
+bash scripts/evaluate.sh "$OUT_DIR/predictions_${MODE}.jsonl"
