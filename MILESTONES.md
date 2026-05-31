@@ -8,4 +8,9 @@
 - Read the paper and identified the core training-free hidden-dimension language steering algorithm.
 - Implemented the method and evaluator, but have not yet run the method on a compute node, so no higher milestone is claimed.
 
+### [2026-05-31 06:10] - none
+- Audited the continuation workspace: no real method artifacts or `scores.json` were present, and `action.yaml` had been reset to `done`.
+- Fixed evaluation wiring so `scripts/evaluate.sh` uses the downloaded fastText language-ID model before fallback detectors.
+- Standalone evaluator smoke test succeeded on `data/example_generations.jsonl`, but the paper method still needs a compute-node run.
+
 ## Stop Justification

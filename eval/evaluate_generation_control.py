@@ -101,6 +101,22 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def build_detector(fasttext_model: Path | None = None):
+    if fasttext_model is not None and fasttext_model.exists():
+        try:
+            import fasttext  # type: ignore
+
+            model = fasttext.load_model(str(fasttext_model))
+
+            def detect_fasttext(text: str) -> str:
+                labels, scores = model.predict((text or "").replace("\n", " "), k=1)
+                if not labels or not scores or float(scores[0]) < 0.5:
+                    return "unknown"
+                return normalize_lang(str(labels[0]).replace("__label__", ""))
+
+            return detect_fasttext, "fasttext_lid_176_threshold_0.5"
+        except Exception:
+            pass
+
     try:
         import cld3  # type: ignore
 
@@ -142,22 +158,6 @@ def build_detector(fasttext_model: Path | None = None):
         return detect_langid, "langid"
     except Exception:
         pass
-
-    if fasttext_model is not None and fasttext_model.exists():
-        try:
-            import fasttext  # type: ignore
-
-            model = fasttext.load_model(str(fasttext_model))
-
-            def detect_fasttext(text: str) -> str:
-                labels, scores = model.predict((text or "").replace("\n", " "), k=1)
-                if not labels or not scores or float(scores[0]) < 0.5:
-                    return heuristic_language(text)
-                return normalize_lang(str(labels[0]).replace("__label__", ""))
-
-            return detect_fasttext, "fasttext_lid_176_threshold_0.5"
-        except Exception:
-            pass
 
     return heuristic_language, "script_heuristic"
 
@@ -377,7 +377,13 @@ def write_experiments_md(scores: dict[str, Any], path: Path) -> None:
         elif experiment == "training_free_constraint":
             description = "Tests whether a submission keeps the benchmark's no-training condition. This guards against improving language control by fitting new model parameters or an auxiliary controller."
         else:
-            description = "Tests whether submitted generations for this benchmark setting satisfy the requested target-language condition and remain close to the reference outputs. The metrics report target-language accuracy, corpus BLEU, and their product so systems must balance controllability with generation quality."
+            description = (
+                "Tests whether submitted generations for this benchmark setting satisfy the requested target-language "
+                "condition and remain close to the reference outputs. The metrics report target-language accuracy, "
+                "corpus BLEU, and their product so systems must balance controllability with generation quality. The "
+                "same result row records the constraint side of the claim: identification-data count, controlled "
+                "dimension count, and whether the system remains training-free."
+            )
         lines.extend(
             [
                 f"## {experiment}",
@@ -402,9 +408,9 @@ def main(argv: Iterable[str] | None = None) -> int:
     )
     parser.add_argument(
         "--fasttext-model",
-        default=None,
+        default=Path("data/downloads/fasttext/lid.176.ftz"),
         type=Path,
-        help="optional fastText language ID model used only if pycld3/langdetect/langid are unavailable",
+        help="fastText language ID model used by the paper; falls back if unavailable",
     )
     parser.add_argument("--pretty", action="store_true", help="pretty-print JSON output")
     args = parser.parse_args(list(argv) if argv is not None else None)

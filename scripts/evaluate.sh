@@ -16,5 +16,6 @@ mkdir -p scoring
 python3 eval/evaluate_generation_control.py \
   --input "$INPUT" \
   --output "$OUTPUT" \
+  --fasttext-model data/downloads/fasttext/lid.176.ftz \
   --experiments-md scoring/EXPERIMENTS.md \
   --pretty

@@ -8,6 +8,8 @@ The paper's core method is implemented in `method/language_dimensions.py`: it co
 
 The evaluator in `eval/evaluate_generation_control.py` reads JSONL generation artifacts and computes target-language accuracy with fastText language ID when available, BLEU on successful target-language generations, ACC*BLEU, and resource/constraint metrics.
 
+Continuation audit on 2026-05-31 found that the first method job had not produced artifacts. `scripts/evaluate.sh` now passes `data/downloads/fasttext/lid.176.ftz` explicitly, and the evaluator prefers fastText with the paper's 0.5 threshold before falling back to other detectors.
+
 ## Results
 
 No reproduced run results are reported yet. `scoring/reference.json` records the paper's Llama2-7B Table 2 multilingual generation control values for Neuron-Kojima, Neuron-Tang, Ours (Monolingual), and Ours (Parallel), with ACC*BLEU derived as `ACC * BLEU / 100`.
@@ -19,6 +21,8 @@ The first compute job should run `scripts/run.sh`, which executes the monolingua
 ## Issues
 
 The original Llama2 family is gated and not available in the current shared model cache. The first run uses a smaller open-weight multilingual causal LM already cached locally to verify the same algorithmic intervention.
+
+No logs or checkpoint artifacts were present during continuation audit, and `action.yaml` had been changed to `done`; this turn resets it to submit a real GPU job.
 
 ## Deviations from Paper
 
