@@ -196,7 +196,7 @@ def generate(args: argparse.Namespace) -> None:
                 new_tokens = generated[0, inputs["input_ids"].shape[1] :]
                 output = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
                 row = {
-                    "experiment": f"qwen25_{args.mode}_flores_generation",
+                    "experiment": "main_multilingual_generation",
                     "method": f"language_dims_{args.mode}",
                     "model": Path(args.model_path).name,
                     "target_lang": lang,

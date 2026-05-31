@@ -252,9 +252,23 @@ def corpus_bleu(outputs: list[str], references: list[str]) -> tuple[float, str]:
         return fallback_corpus_bleu(outputs, references), "simple_bleu"
 
 
+def slug(value: Any) -> str:
+    text = str(value).strip().lower()
+    text = re.sub(r"[^a-z0-9]+", "_", text)
+    return re.sub(r"_+", "_", text).strip("_")
+
+
+def experiment_key(value: Any) -> str:
+    name = slug(value)
+    aliases = {
+        "multilingual_generation_control": "main_multilingual_generation",
+        "main_multilingual_generation_control": "main_multilingual_generation",
+    }
+    return aliases.get(name, name)
+
+
 def run_key(row: dict[str, Any]) -> str:
-    parts = [row["model"], row["method"], normalize_lang(row["target_lang"])]
-    return "__".join(re.sub(r"[^A-Za-z0-9_.-]+", "-", str(part).strip()) for part in parts)
+    return f"{slug(row['model'])}_{slug(row['method'])}"
 
 
 def round_float(value: float) -> float:
@@ -298,17 +312,16 @@ def metric_block(items: list[dict[str, Any]]) -> dict[str, float]:
     bleu, _bleu_impl = corpus_bleu(outputs, references)
     accuracy = statistics.mean(1.0 if item["_language_correct"] else 0.0 for item in items)
     return {
+        "acc": round_float(accuracy * 100.0),
         "language_accuracy": round_float(accuracy * 100.0),
         "bleu": round_float(bleu),
         "acc_bleu": round_float(accuracy * bleu),
-        "n": len(items),
     }
 
 
 def evaluate(rows: list[dict[str, Any]], fasttext_model: Path | None = None) -> dict[str, Any]:
     detect, detector_name = build_detector(fasttext_model)
     groups: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
-    rows_by_result: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
     for row in rows:
         row = dict(row)
@@ -317,36 +330,34 @@ def evaluate(rows: list[dict[str, Any]], fasttext_model: Path | None = None) -> 
         row["_language_correct"] = language_matches(row["_predicted_lang"], row["target_lang"])
         row["_language_detector"] = detector_name
         key = run_key(row)
-        groups[str(row["experiment"])][key].append(row)
-        rows_by_result[key].append(row)
+        groups[experiment_key(row["experiment"])][key].append(row)
 
     experiments: dict[str, Any] = {}
     for experiment in sorted(groups):
         results: dict[str, Any] = {}
         for key in sorted(groups[experiment]):
-            results[key] = metric_block(groups[experiment][key])
+            items = groups[experiment][key]
+            result = metric_block(items)
+            by_lang: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for item in items:
+                by_lang[item["target_lang"]].append(item)
+            for lang in sorted(by_lang):
+                lang_metrics = metric_block(by_lang[lang])
+                result[f"{lang}_acc"] = lang_metrics["acc"]
+                result[f"{lang}_bleu"] = lang_metrics["bleu"]
+                result[f"{lang}_acc_bleu"] = lang_metrics["acc_bleu"]
+
+            sentence_count = optional_number(items, "identification_sentence_count")
+            dimension_count = optional_number(items, "selected_dimension_count")
+            training_free = optional_bool(items, "training_free")
+            if sentence_count is not None:
+                result["identification_sentence_count"] = sentence_count
+            if dimension_count is not None:
+                result["selected_dimension_count"] = dimension_count
+            if training_free is not None:
+                result["training_free"] = 1 if training_free else 0
+            results[key] = result
         experiments[experiment] = {"results": results}
-
-    efficiency_results = {}
-    sparsity_results = {}
-    training_free_results = {}
-    for key, items in sorted(rows_by_result.items()):
-        sentence_count = optional_number(items, "identification_sentence_count")
-        dimension_count = optional_number(items, "selected_dimension_count")
-        training_free = optional_bool(items, "training_free")
-        if sentence_count is not None:
-            efficiency_results[key] = {"identification_sentence_count": sentence_count}
-        if dimension_count is not None:
-            sparsity_results[key] = {"selected_dimension_count": dimension_count}
-        if training_free is not None:
-            training_free_results[key] = {"training_free": training_free}
-
-    if efficiency_results:
-        experiments["identification_efficiency"] = {"results": efficiency_results}
-    if sparsity_results:
-        experiments["sparsity_constraint"] = {"results": sparsity_results}
-    if training_free_results:
-        experiments["training_free_constraint"] = {"results": training_free_results}
 
     return {"experiments": experiments}
 
