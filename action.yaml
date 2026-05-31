@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: true
-milestone: core_claim
-notes: "Validation consistency fixed: substituted Qwen scores now use reproduction-specific keys instead of the paper's Llama2 result key. Core claim remains validated by target-language accuracy 12.4% to 56.4% and ACC*BLEU 2.614 to 3.906 over the no-control Qwen2.5 baseline under the 50-sentence, 400-dimension, training-free constraints."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""

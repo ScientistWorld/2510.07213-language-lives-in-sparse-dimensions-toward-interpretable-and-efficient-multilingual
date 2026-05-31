@@ -177,7 +177,7 @@ For each target language, evaluate on the same 100 sampled test sentences per av
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `method_runs`.
