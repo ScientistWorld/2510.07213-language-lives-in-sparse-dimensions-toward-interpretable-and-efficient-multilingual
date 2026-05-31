@@ -1,4 +1,7 @@
 {
+  "_metadata": {
+    "language_detector": "fasttext_lid_176_threshold_0.5"
+  },
   "experiments": {
     "main_multilingual_generation": {
       "results": {
