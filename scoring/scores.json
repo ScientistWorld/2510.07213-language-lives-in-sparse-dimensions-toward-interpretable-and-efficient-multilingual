@@ -1,0 +1,65 @@
+{
+  "experiments": {
+    "identification_efficiency": {
+      "results": {
+        "toy__example__fr": {
+          "identification_sentence_count": 50
+        },
+        "toy__example__ja": {
+          "identification_sentence_count": 50
+        },
+        "toy__example__zh": {
+          "identification_sentence_count": 50
+        }
+      }
+    },
+    "multilingual_generation_control": {
+      "results": {
+        "toy__example__fr": {
+          "acc_bleu": 100.0,
+          "bleu": 100.0,
+          "language_accuracy": 100.0,
+          "n": 1
+        },
+        "toy__example__ja": {
+          "acc_bleu": 100.0,
+          "bleu": 100.0,
+          "language_accuracy": 100.0,
+          "n": 1
+        },
+        "toy__example__zh": {
+          "acc_bleu": 100.0,
+          "bleu": 100.0,
+          "language_accuracy": 100.0,
+          "n": 1
+        }
+      }
+    },
+    "sparsity_constraint": {
+      "results": {
+        "toy__example__fr": {
+          "selected_dimension_count": 400
+        },
+        "toy__example__ja": {
+          "selected_dimension_count": 400
+        },
+        "toy__example__zh": {
+          "selected_dimension_count": 400
+        }
+      }
+    },
+    "training_free_constraint": {
+      "results": {
+        "toy__example__fr": {
+          "training_free": true
+        },
+        "toy__example__ja": {
+          "training_free": true
+        },
+        "toy__example__zh": {
+          "training_free": true
+        }
+      }
+    }
+  }
+}

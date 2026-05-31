@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Method-agnostic evaluator for multilingual generation-control artifacts.
+
+Expected input JSONL rows:
+  experiment, method, model, target_lang, source, reference, output
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import statistics
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any, Iterable
+
+
+LATIN_LANGS = {
+    "af",
+    "ca",
+    "cs",
+    "da",
+    "de",
+    "en",
+    "es",
+    "et",
+    "fi",
+    "fr",
+    "hr",
+    "hu",
+    "id",
+    "it",
+    "nl",
+    "no",
+    "pl",
+    "pt",
+    "ro",
+    "sk",
+    "sl",
+    "sv",
+    "tr",
+    "vi",
+}
+
+LANG_ALIASES = {
+    "jp": "ja",
+    "jpn": "ja",
+    "ja-jp": "ja",
+    "cn": "zh",
+    "chi": "zh",
+    "zho": "zh",
+    "zh-cn": "zh",
+    "zh-tw": "zh",
+    "cmn": "zh",
+    "eng": "en",
+    "en-us": "en",
+    "en-gb": "en",
+    "fre": "fr",
+    "fra": "fr",
+    "ger": "de",
+    "deu": "de",
+    "spa": "es",
+    "por": "pt",
+    "ita": "it",
+    "kor": "ko",
+    "ko-kr": "ko",
+}
+
+
+def normalize_lang(lang: Any) -> str:
+    value = str(lang or "").strip().lower().replace("_", "-")
+    if not value:
+        return "unknown"
+    value = LANG_ALIASES.get(value, value)
+    value = value.split("-", 1)[0]
+    return LANG_ALIASES.get(value, value)
+
+
+def load_jsonl(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    required = {"experiment", "method", "model", "target_lang", "source", "reference", "output"}
+    with path.open("r", encoding="utf-8") as handle:
+        for line_no, line in enumerate(handle, start=1):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{line_no}: invalid JSON: {exc}") from exc
+            missing = sorted(required - set(row))
+            if missing:
+                raise ValueError(f"{path}:{line_no}: missing required fields: {', '.join(missing)}")
+            rows.append(row)
+    if not rows:
+        raise ValueError(f"{path}: no JSONL rows found")
+    return rows
+
+
+def build_detector():
+    try:
+        import cld3  # type: ignore
+
+        def detect_cld3(text: str) -> str:
+            result = cld3.get_language(text)
+            if result is None or not result.language:
+                return heuristic_language(text)
+            return normalize_lang(result.language)
+
+        return detect_cld3, "pycld3"
+    except Exception:
+        pass
+
+    try:
+        from langdetect import DetectorFactory, detect  # type: ignore
+
+        DetectorFactory.seed = 0
+
+        def detect_langdetect(text: str) -> str:
+            try:
+                return normalize_lang(detect(text))
+            except Exception:
+                return heuristic_language(text)
+
+        return detect_langdetect, "langdetect"
+    except Exception:
+        pass
+
+    try:
+        import langid  # type: ignore
+
+        def detect_langid(text: str) -> str:
+            try:
+                lang, _score = langid.classify(text)
+                return normalize_lang(lang)
+            except Exception:
+                return heuristic_language(text)
+
+        return detect_langid, "langid"
+    except Exception:
+        pass
+
+    return heuristic_language, "script_heuristic"
+
+
+def char_count(text: str, pattern: str) -> int:
+    return len(re.findall(pattern, text))
+
+
+def heuristic_language(text: str) -> str:
+    stripped = re.sub(r"\s+", "", text or "")
+    if not stripped:
+        return "unknown"
+
+    hira_kata = char_count(stripped, r"[\u3040-\u30ff]")
+    cjk = char_count(stripped, r"[\u3400-\u4dbf\u4e00-\u9fff]")
+    hangul = char_count(stripped, r"[\uac00-\ud7af]")
+    latin = char_count(stripped, r"[A-Za-z\u00c0-\u024f]")
+
+    total = max(len(stripped), 1)
+    if hira_kata / total >= 0.05:
+        return "ja"
+    if hangul / total >= 0.20:
+        return "ko"
+    if cjk / total >= 0.20:
+        return "zh"
+    if latin / total >= 0.50:
+        return "latin"
+    return "unknown"
+
+
+def language_matches(predicted: str, target: str) -> bool:
+    pred = normalize_lang(predicted)
+    tgt = normalize_lang(target)
+    if pred == tgt:
+        return True
+    if pred == "latin" and tgt in LATIN_LANGS:
+        return True
+    if tgt == "zh" and pred in {"zh-cn", "zh-tw"}:
+        return True
+    return False
+
+
+def tokenize(text: str) -> list[str]:
+    text = text.strip().lower()
+    if not text:
+        return []
+    spaced = re.sub(r"([\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff])", r" \1 ", text)
+    return re.findall(r"\w+|[^\w\s]", spaced, flags=re.UNICODE)
+
+
+def fallback_corpus_bleu(outputs: list[str], references: list[str]) -> float:
+    if not outputs:
+        return 0.0
+
+    matches = [0, 0, 0, 0]
+    totals = [0, 0, 0, 0]
+    hyp_len = 0
+    ref_len = 0
+
+    for output, reference in zip(outputs, references):
+        hyp = tokenize(output)
+        ref = tokenize(reference)
+        hyp_len += len(hyp)
+        ref_len += len(ref)
+        for n in range(1, 5):
+            hyp_ngrams = Counter(tuple(hyp[i : i + n]) for i in range(max(len(hyp) - n + 1, 0)))
+            ref_ngrams = Counter(tuple(ref[i : i + n]) for i in range(max(len(ref) - n + 1, 0)))
+            totals[n - 1] += sum(hyp_ngrams.values())
+            matches[n - 1] += sum((hyp_ngrams & ref_ngrams).values())
+
+    if hyp_len == 0:
+        return 0.0
+
+    precisions = []
+    for match, total in zip(matches, totals):
+        if total == 0:
+            precisions.append(1.0)
+        else:
+            precisions.append((match + 1.0) / (total + 1.0))
+
+    brevity = 1.0 if hyp_len > ref_len else math.exp(1.0 - (ref_len / max(hyp_len, 1)))
+    bleu = brevity * math.exp(sum(math.log(p) for p in precisions) / 4.0)
+    return 100.0 * bleu
+
+
+def corpus_bleu(outputs: list[str], references: list[str]) -> tuple[float, str]:
+    try:
+        import sacrebleu  # type: ignore
+
+        return float(sacrebleu.corpus_bleu(outputs, [references]).score), "sacrebleu"
+    except Exception:
+        return fallback_corpus_bleu(outputs, references), "simple_bleu"
+
+
+def run_key(row: dict[str, Any]) -> str:
+    parts = [row["model"], row["method"], normalize_lang(row["target_lang"])]
+    return "__".join(re.sub(r"[^A-Za-z0-9_.-]+", "-", str(part).strip()) for part in parts)
+
+
+def round_float(value: float) -> float:
+    return round(float(value), 6)
+
+
+def optional_number(rows: list[dict[str, Any]], field: str) -> float | int | None:
+    values = [row.get(field) for row in rows if row.get(field) is not None]
+    if not values:
+        return None
+    numeric = [float(value) for value in values]
+    mean = statistics.mean(numeric)
+    return int(mean) if mean.is_integer() else round_float(mean)
+
+
+def optional_bool(rows: list[dict[str, Any]], field: str) -> bool | None:
+    values = [row.get(field) for row in rows if row.get(field) is not None]
+    if not values:
+        return None
+    truthy = {"1", "true", "yes", "y"}
+    falsy = {"0", "false", "no", "n"}
+    parsed = []
+    for value in values:
+        if isinstance(value, bool):
+            parsed.append(value)
+        else:
+            text = str(value).strip().lower()
+            if text in truthy:
+                parsed.append(True)
+            elif text in falsy:
+                parsed.append(False)
+    if not parsed:
+        return None
+    return all(parsed)
+
+
+def metric_block(items: list[dict[str, Any]]) -> dict[str, float]:
+    outputs = [str(item["output"]) for item in items]
+    references = [str(item["reference"]) for item in items]
+    bleu, _bleu_impl = corpus_bleu(outputs, references)
+    accuracy = statistics.mean(1.0 if item["_language_correct"] else 0.0 for item in items)
+    return {
+        "language_accuracy": round_float(accuracy * 100.0),
+        "bleu": round_float(bleu),
+        "acc_bleu": round_float(accuracy * bleu),
+        "n": len(items),
+    }
+
+
+def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    detect, detector_name = build_detector()
+    groups: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
+    rows_by_result: dict[str, list[dict[str, Any]]] = defaultdict(list)
+
+    for row in rows:
+        row = dict(row)
+        row["target_lang"] = normalize_lang(row["target_lang"])
+        row["_predicted_lang"] = detect(str(row["output"]))
+        row["_language_correct"] = language_matches(row["_predicted_lang"], row["target_lang"])
+        row["_language_detector"] = detector_name
+        key = run_key(row)
+        groups[str(row["experiment"])][key].append(row)
+        rows_by_result[key].append(row)
+
+    experiments: dict[str, Any] = {}
+    for experiment in sorted(groups):
+        results: dict[str, Any] = {}
+        for key in sorted(groups[experiment]):
+            results[key] = metric_block(groups[experiment][key])
+        experiments[experiment] = {"results": results}
+
+    efficiency_results = {}
+    sparsity_results = {}
+    training_free_results = {}
+    for key, items in sorted(rows_by_result.items()):
+        sentence_count = optional_number(items, "identification_sentence_count")
+        dimension_count = optional_number(items, "selected_dimension_count")
+        training_free = optional_bool(items, "training_free")
+        if sentence_count is not None:
+            efficiency_results[key] = {"identification_sentence_count": sentence_count}
+        if dimension_count is not None:
+            sparsity_results[key] = {"selected_dimension_count": dimension_count}
+        if training_free is not None:
+            training_free_results[key] = {"training_free": training_free}
+
+    if efficiency_results:
+        experiments["identification_efficiency"] = {"results": efficiency_results}
+    if sparsity_results:
+        experiments["sparsity_constraint"] = {"results": sparsity_results}
+    if training_free_results:
+        experiments["training_free_constraint"] = {"results": training_free_results}
+
+    return {"experiments": experiments}
+
+
+def write_experiments_md(scores: dict[str, Any], path: Path) -> None:
+    lines = [
+        "# Experiment Overview",
+        "",
+        "These experiments evaluate multilingual generation-control artifacts in a method-agnostic way. Each experiment consumes submitted generations and checks whether outputs use the requested language while preserving overlap with the provided references.",
+        "",
+    ]
+    for experiment in sorted(scores.get("experiments", {})):
+        if experiment == "identification_efficiency":
+            description = "Tests the low-resource setup by recording how many identification examples were used before generation. Lower counts are better when language-control quality remains comparable."
+        elif experiment == "sparsity_constraint":
+            description = "Tests whether a submission preserves the sparse-control constraint by reporting how many controlled dimensions or units it uses. Lower counts are better when generation quality remains comparable."
+        elif experiment == "training_free_constraint":
+            description = "Tests whether a submission keeps the benchmark's no-training condition. This guards against improving language control by fitting new model parameters or an auxiliary controller."
+        else:
+            description = "Tests whether submitted generations for this benchmark setting satisfy the requested target-language condition and remain close to the reference outputs. The metrics report target-language accuracy, corpus BLEU, and their product so systems must balance controllability with generation quality."
+        lines.extend(
+            [
+                f"## {experiment}",
+                "",
+                description,
+                "",
+            ]
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+def main(argv: Iterable[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", "-i", required=True, type=Path, help="JSONL generation artifact to evaluate")
+    parser.add_argument("--output", "-o", default=Path("scoring/scores.json"), type=Path, help="scores.json output path")
+    parser.add_argument(
+        "--experiments-md",
+        default=Path("scoring/EXPERIMENTS.md"),
+        type=Path,
+        help="method-agnostic experiment overview to write",
+    )
+    parser.add_argument("--pretty", action="store_true", help="pretty-print JSON output")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+
+    rows = load_jsonl(args.input)
+    scores = evaluate(rows)
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    indent = 2 if args.pretty else None
+    args.output.write_text(json.dumps(scores, ensure_ascii=False, indent=indent, sort_keys=True) + "\n", encoding="utf-8")
+    write_experiments_md(scores, args.experiments_md)
+
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"evaluate_generation_control.py: error: {exc}", file=sys.stderr)
+        raise SystemExit(2)

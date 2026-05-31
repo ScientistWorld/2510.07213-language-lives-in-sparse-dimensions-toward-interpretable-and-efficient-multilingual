@@ -1,50 +1,30 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: main_multilingual_generation
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+Tests whether a method can steer a pretrained model to generate in the intended target language while preserving the source sentence meaning.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+- **Metric:** `acc_bleu` (higher is better)
+- **Supporting metrics:** `acc`, `language_accuracy`, and `bleu` (higher is better)
+- **How to run evaluation:** Run the multilingual generation control benchmark for English-to-French, German, Chinese, Japanese, and Spanish and average over the paper's fixed test samples and available datasets.
 
-Three kinds of targets:
+## Constraint: main_multilingual_generation.identification_sentence_count
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+Tests whether the method preserves the low-resource setup used to configure language control.
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
+- **Metric:** `identification_sentence_count` (lower is better, with the paper target at 50)
+- **How to run evaluation:** Count the number of identification sentences or sentence pairs used per target language before inference.
 
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
+## Constraint: main_multilingual_generation.selected_dimension_count
 
-Example for a steganography paper:
+Tests whether the method keeps the controlled representation subset sparse rather than relying on broad hidden-state replacement.
 
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
+- **Metric:** `selected_dimension_count` (lower is better under comparable task performance, with the paper target at 400)
+- **How to run evaluation:** Count the number of hidden dimensions selected or directly controlled per target language.
 
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
+## Constraint: main_multilingual_generation.training_free
 
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
+Tests whether the method avoids model training or learned parameter fitting in the main benchmark setting.
 
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+- **Metric:** `training_free` (must be true)
+- **How to run evaluation:** Verify that the method uses the fixed pretrained model and does not update model weights, train auxiliary models, or fit task-specific learned parameters.
