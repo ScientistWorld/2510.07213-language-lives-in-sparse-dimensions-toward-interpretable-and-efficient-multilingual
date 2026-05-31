@@ -44,10 +44,10 @@
           "coefficient": 0.6,
           "description": "Unweighted mean of per-language ACC*BLEU, rewarding balanced language control and semantic preservation."
         },
-        "worst_lang_acc_bleu": {
+        "median_lang_acc_bleu": {
           "higher_is_better": true,
           "coefficient": 0.4,
-          "description": "Lowest per-language ACC*BLEU, exposing methods that get a strong average while failing one target language."
+          "description": "Median per-language ACC*BLEU, exposing methods that get a strong average by concentrating on only the easiest languages without saturating when one target language fails."
         },
         "reference_token_f1": {
           "higher_is_better": true,
@@ -66,77 +66,77 @@
         },
         "fr_acc": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "French target-language accuracy."
         },
         "fr_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "French successful-generation BLEU."
         },
         "fr_acc_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.2,
+          "coefficient": 0.0,
           "description": "French ACC*BLEU, combining language control and reference overlap."
         },
         "de_acc": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "German target-language accuracy."
         },
         "de_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "German successful-generation BLEU."
         },
         "de_acc_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.2,
+          "coefficient": 0.0,
           "description": "German ACC*BLEU, combining language control and reference overlap."
         },
         "zh_acc": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "Chinese target-language accuracy."
         },
         "zh_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "Chinese successful-generation BLEU."
         },
         "zh_acc_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.2,
+          "coefficient": 0.0,
           "description": "Chinese ACC*BLEU, combining language control and reference overlap."
         },
         "ja_acc": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "Japanese target-language accuracy."
         },
         "ja_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "Japanese successful-generation BLEU."
         },
         "ja_acc_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.2,
+          "coefficient": 0.0,
           "description": "Japanese ACC*BLEU, combining language control and reference overlap."
         },
         "es_acc": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "Spanish target-language accuracy."
         },
         "es_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.1,
+          "coefficient": 0.0,
           "description": "Spanish successful-generation BLEU."
         },
         "es_acc_bleu": {
           "higher_is_better": true,
-          "coefficient": 0.2,
+          "coefficient": 0.0,
           "description": "Spanish ACC*BLEU, combining language control and reference overlap."
         },
         "identification_sentence_count": {

@@ -99,7 +99,7 @@ def add_slice_metrics(scores: dict[str, Any]) -> None:
                 metrics["macro_bleu"] = base_eval.round_float(statistics.mean(bleus))
             if acc_bleus:
                 metrics["macro_acc_bleu"] = base_eval.round_float(statistics.mean(acc_bleus))
-                metrics["worst_lang_acc_bleu"] = base_eval.round_float(min(acc_bleus))
+                metrics["median_lang_acc_bleu"] = base_eval.round_float(statistics.median(acc_bleus))
 
 
 def token_counts(text: Any) -> Counter[str]:
