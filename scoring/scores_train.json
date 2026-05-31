@@ -1,0 +1,78 @@
+{
+  "_metadata": {
+    "input_rows": 500,
+    "language_detector": "fasttext_lid_176_threshold_0.5",
+    "slice": "train",
+    "slice_rows": 250,
+    "split_seed": "generation-control-split-v1",
+    "split_strategy": "deterministic stratified 50/50 by experiment, target language, source, and reference"
+  },
+  "experiments": {
+    "main_multilingual_generation": {
+      "results": {
+        "qwen2_5_1_5b_no_control": {
+          "acc": 13.6,
+          "acc_bleu": 2.746436,
+          "bleu": 20.194384,
+          "de_acc": 0.0,
+          "de_acc_bleu": 0.0,
+          "de_bleu": 0.0,
+          "es_acc": 32.0,
+          "es_acc_bleu": 3.370499,
+          "es_bleu": 10.532808,
+          "fr_acc": 36.0,
+          "fr_acc_bleu": 10.363086,
+          "fr_bleu": 28.786349,
+          "identification_sentence_count": 0,
+          "ja_acc": 0.0,
+          "ja_acc_bleu": 0.0,
+          "ja_bleu": 0.0,
+          "language_accuracy": 13.6,
+          "length_ratio_error": 31.252304,
+          "macro_acc_bleu": 2.746717,
+          "macro_bleu": 7.863831,
+          "macro_language_accuracy": 13.6,
+          "reference_token_f1": 16.162869,
+          "selected_dimension_count": 0,
+          "source_copy_token_rate": 32.207211,
+          "training_free": 1,
+          "worst_lang_acc_bleu": 0.0,
+          "zh_acc": 0.0,
+          "zh_acc_bleu": 0.0,
+          "zh_bleu": 0.0
+        },
+        "qwen2_5_1_5b_sparse_parallel": {
+          "acc": 53.6,
+          "acc_bleu": 3.894891,
+          "bleu": 7.266588,
+          "de_acc": 0.0,
+          "de_acc_bleu": 0.0,
+          "de_bleu": 0.0,
+          "es_acc": 88.0,
+          "es_acc_bleu": 7.198151,
+          "es_bleu": 8.179717,
+          "fr_acc": 64.0,
+          "fr_acc_bleu": 4.3594,
+          "fr_bleu": 6.811562,
+          "identification_sentence_count": 50,
+          "ja_acc": 20.0,
+          "ja_acc_bleu": 0.0,
+          "ja_bleu": 0.0,
+          "language_accuracy": 53.6,
+          "length_ratio_error": 33.909102,
+          "macro_acc_bleu": 2.609967,
+          "macro_bleu": 3.309149,
+          "macro_language_accuracy": 53.6,
+          "reference_token_f1": 30.443854,
+          "selected_dimension_count": 400,
+          "source_copy_token_rate": 13.497051,
+          "training_free": 1,
+          "worst_lang_acc_bleu": 0.0,
+          "zh_acc": 96.0,
+          "zh_acc_bleu": 1.492285,
+          "zh_bleu": 1.554464
+        }
+      }
+    }
+  }
+}
