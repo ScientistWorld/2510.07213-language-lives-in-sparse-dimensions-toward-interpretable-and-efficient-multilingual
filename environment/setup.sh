@@ -17,6 +17,7 @@
 set -e
 
 uv pip install --system \
+  "numpy<2" \
   torch \
   transformers \
   accelerate \

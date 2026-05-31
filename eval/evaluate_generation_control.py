@@ -108,7 +108,10 @@ def build_detector(fasttext_model: Path | None = None):
             model = fasttext.load_model(str(fasttext_model))
 
             def detect_fasttext(text: str) -> str:
-                labels, scores = model.predict((text or "").replace("\n", " "), k=1)
+                try:
+                    labels, scores = model.predict((text or "").replace("\n", " "), k=1)
+                except Exception:
+                    return heuristic_language(text)
                 if not labels or not scores or float(scores[0]) < 0.5:
                     return "unknown"
                 return normalize_lang(str(labels[0]).replace("__label__", ""))

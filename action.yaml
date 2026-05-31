@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 1
+gpus: 0
 test: false
-milestone: none
-notes: "Retry after fixing the sparse-dimension hook shape bug; expect end-to-end generation artifacts and scoring for the monolingual language-dimension method."
+milestone: method_runs
+notes: "Score the completed monolingual generation artifacts after pinning NumPy for fastText compatibility; expect scoring/scores.json for core-claim assessment."

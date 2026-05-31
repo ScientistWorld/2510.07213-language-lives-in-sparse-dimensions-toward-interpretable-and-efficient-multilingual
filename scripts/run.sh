@@ -13,12 +13,6 @@ set -e
 
 cd /home/user
 
-export TOKENIZERS_PARALLELISM=false
-export LANGUAGES="${LANGUAGES:-fr,de,es,zh,ja}"
-export IDENTIFICATION_SENTENCES="${IDENTIFICATION_SENTENCES:-50}"
-export EVAL_SENTENCES="${EVAL_SENTENCES:-20}"
-export TOP_K="${TOP_K:-200}"
-export ALPHA="${ALPHA:-0.4}"
-export INTERVENTION_LAYER="${INTERVENTION_LAYER:-19}"
+INPUT="${INPUT:-checkpoints/language_dimensions/predictions_monolingual.jsonl}"
 
-bash scripts/method.sh monolingual
+bash scripts/evaluate.sh "$INPUT"
