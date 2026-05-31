@@ -1,6 +1,6 @@
-# This iteration submits train/test split scoring.
-action: submit
+# Split scoring completed and audited.
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Rerun split scoring after replacing saturated worst-language metric with median per-language ACC*BLEU and demoting per-language diagnostics."
+notes: "Deterministic stratified 50/50 generation split; 29 train metrics and 29 test metrics per method for 2 methods; sparse method ACC*BLEU train/test 3.894891/3.936632 and no-control 2.746436/2.461710. Caveat: some zero-coefficient per-language diagnostics remain zero where both methods fail a language, but nonzero aggregate metrics are unsaturated."
