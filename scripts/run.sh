@@ -1,11 +1,15 @@
 #!/bin/bash
-# Final end-to-end reproduction job for the core multilingual generation
-# control claim. This reruns the paper's sparse-dimension intervention and the
-# no-control baseline, combines their JSONL artifacts, evaluates them, and
+# Post-audit CPU validation for the core multilingual generation-control
+# benchmark. This reruns the method-agnostic evaluator on the already generated
+# artifacts with the stricter fastText language-detector requirement, then
 # validates the packaged scores.
 
 set -euo pipefail
 
 cd /home/user
 
-bash scripts/reproduce.sh
+test -f checkpoints/core_claim_generations.jsonl
+test -f data/downloads/fasttext/lid.176.ftz
+
+bash scripts/evaluate.sh checkpoints/core_claim_generations.jsonl scoring/scores.json
+python validate.py --compare

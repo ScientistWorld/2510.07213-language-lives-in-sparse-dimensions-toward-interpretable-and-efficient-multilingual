@@ -100,7 +100,45 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def build_detector(fasttext_model: Path | None = None):
+def build_detector(fasttext_model: Path | None = None, allow_fallback: bool = False):
+    if fasttext_model is not None:
+        if not fasttext_model.exists():
+            if not allow_fallback:
+                raise FileNotFoundError(
+                    f"fastText language ID model not found at {fasttext_model}. "
+                    "Run scripts/download.sh, or pass --allow-language-detector-fallback "
+                    "for non-authoritative debugging runs."
+                )
+        else:
+            try:
+                import fasttext  # type: ignore
+
+                model = fasttext.load_model(str(fasttext_model))
+
+                def detect_fasttext(text: str) -> str:
+                    try:
+                        labels, scores = model.predict((text or "").replace("\n", " "), k=1)
+                    except Exception as exc:
+                        raise RuntimeError(f"fastText language detection failed: {exc}") from exc
+                    if not labels or not scores or float(scores[0]) < 0.5:
+                        return "unknown"
+                    return normalize_lang(str(labels[0]).replace("__label__", ""))
+
+                return detect_fasttext, "fasttext_lid_176_threshold_0.5"
+            except Exception as exc:
+                if not allow_fallback:
+                    raise RuntimeError(
+                        "fastText language ID was requested but could not be loaded. "
+                        "Ensure the fasttext Python package is installed and "
+                        f"{fasttext_model} is valid."
+                    ) from exc
+
+    if not allow_fallback:
+        raise RuntimeError(
+            "No authoritative language detector is available. Provide --fasttext-model "
+            "or pass --allow-language-detector-fallback for debugging only."
+        )
+
     if fasttext_model is not None and fasttext_model.exists():
         try:
             import fasttext  # type: ignore
@@ -331,8 +369,7 @@ def metric_block(items: list[dict[str, Any]]) -> dict[str, float]:
     }
 
 
-def evaluate(rows: list[dict[str, Any]], fasttext_model: Path | None = None) -> dict[str, Any]:
-    detect, detector_name = build_detector(fasttext_model)
+def evaluate_with_detector(rows: list[dict[str, Any]], detect, detector_name: str) -> dict[str, Any]:
     groups: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
 
     for row in rows:
@@ -371,7 +408,14 @@ def evaluate(rows: list[dict[str, Any]], fasttext_model: Path | None = None) -> 
             results[key] = result
         experiments[experiment] = {"results": results}
 
-    return {"experiments": experiments}
+    return {"_metadata": {"language_detector": detector_name}, "experiments": experiments}
+
+
+def evaluate(
+    rows: list[dict[str, Any]], fasttext_model: Path | None = None, allow_fallback: bool = False
+) -> dict[str, Any]:
+    detect, detector_name = build_detector(fasttext_model, allow_fallback)
+    return evaluate_with_detector(rows, detect, detector_name)
 
 
 def write_experiments_md(scores: dict[str, Any], path: Path) -> None:
@@ -422,13 +466,18 @@ def main(argv: Iterable[str] | None = None) -> int:
         "--fasttext-model",
         default=Path("data/downloads/fasttext/lid.176.ftz"),
         type=Path,
-        help="fastText language ID model used by the paper; falls back if unavailable",
+        help="fastText language ID model used by the paper",
+    )
+    parser.add_argument(
+        "--allow-language-detector-fallback",
+        action="store_true",
+        help="permit non-authoritative fallback language detectors when fastText is unavailable",
     )
     parser.add_argument("--pretty", action="store_true", help="pretty-print JSON output")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     rows = load_jsonl(args.input)
-    scores = evaluate(rows, args.fasttext_model)
+    scores = evaluate(rows, args.fasttext_model, args.allow_language_detector_fallback)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     indent = 2 if args.pretty else None

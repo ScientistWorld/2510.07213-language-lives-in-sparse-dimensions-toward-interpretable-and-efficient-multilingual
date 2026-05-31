@@ -2,11 +2,11 @@
 
 ## Primary: main_multilingual_generation
 
-Tests whether a method can steer a pretrained model to generate in the intended target language while preserving the source sentence meaning.
+Tests whether a method can steer a fixed pretrained model to generate in the intended target language while preserving the source sentence meaning. The paper reference is Llama2-7B over FLORES/IWSLT/WMT; the packaged core benchmark fixes Qwen2.5-1.5B-Instruct and 50 FLORES-200 devtest sentences per target language because the paper's original checkpoints are gated in this environment.
 
 - **Metric:** `acc_bleu` (higher is better)
 - **Supporting metrics:** `acc`, `language_accuracy`, and `bleu` (higher is better)
-- **How to run evaluation:** Run the multilingual generation control benchmark for English-to-French, German, Chinese, Japanese, and Spanish and average over the paper's fixed test samples and available datasets.
+- **How to run evaluation:** Run the multilingual generation control benchmark for English-to-French, German, Chinese, Japanese, and Spanish and average over the fixed benchmark samples. Direct paper comparisons should use the paper's FLORES/IWSLT/WMT sample regime; packaged-score comparisons should use the FLORES-only sample regime in `scripts/reproduce.sh`.
 
 ## Constraint: main_multilingual_generation.identification_sentence_count
 
