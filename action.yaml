@@ -1,6 +1,5 @@
-# Split scoring completed and audited.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim
-notes: "Hardened scripts/download.sh so public artifact fetches fail on HTTP errors and the HF model is fetched when config.json is missing."
+notes: "CPU validation after fixing scripts/evaluate.sh standalone default to use the packaged core-claim generation artifact."

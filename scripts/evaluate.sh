@@ -8,7 +8,7 @@ set -euo pipefail
 
 cd /home/user
 
-INPUT="${1:-checkpoints/generations.jsonl}"
+INPUT="${1:-checkpoints/core_claim_generations.jsonl}"
 OUTPUT="${2:-scoring/scores.json}"
 
 mkdir -p scoring
