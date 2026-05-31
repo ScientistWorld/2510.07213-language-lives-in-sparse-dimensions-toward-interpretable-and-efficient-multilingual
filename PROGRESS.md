@@ -12,13 +12,17 @@ Continuation audit on 2026-05-31 found that the first method job had not produce
 
 As of 2026-05-31 08:59 UTC, the local validator passes with `python validate.py --compare`, and the workspace is packaged at `core_claim` for the substituted-checkpoint reproduction.
 
-Continuation audit on 2026-05-31 09:14 UTC found the claimed core reproduction trustworthy: the method code contains the paper's hidden-state mean comparison, Top-K sparse dimension selection, and inference-time overwrite hook; the evaluator is separated from `method/` and reads JSONL artifacts; and the prior CPU validation job completed successfully. `scripts/run.sh` now runs `scripts/reproduce.sh` so the final submission exercises the end-to-end method and baseline pipeline rather than validation only.
+Continuation audit on 2026-05-31 09:04 UTC found the claimed core reproduction trustworthy: the method code contains the paper's hidden-state mean comparison, Top-K sparse dimension selection, and inference-time overwrite hook; the evaluator is separated from `method/` and reads JSONL artifacts; and the prior CPU validation job completed successfully. `scripts/run.sh` now runs `scripts/reproduce.sh` so the final submission exercises the end-to-end method and baseline pipeline rather than validation only.
+
+Job `0e6e6d7d-991` completed the end-to-end GPU reproduction successfully on 2026-05-31. It reran the sparse-dimension method, no-control baseline, combined evaluation, and `python validate.py --compare` with exit code 0.
 
 ## Results
 
 `scoring/reference.json` records the paper's Llama2-7B Table 2 multilingual generation control values for Neuron-Kojima, Neuron-Tang, Ours (Monolingual), and Ours (Parallel), with ACC*BLEU derived as `ACC * BLEU / 100`.
 
 The current real reproduced score in `scoring/scores.json` is the focused 50-sentence parallel Qwen2.5-1.5B-Instruct chat-template comparison. The reproduction-specific `qwen2_5_1_5b_sparse_parallel` row reaches 56.4 ACC, 6.925 BLEU, and 3.906 ACC*BLEU, versus the no-intervention baseline's 12.4 ACC, 21.081 BLEU, and 2.614 ACC*BLEU. The method therefore produces a clear target-language control gain under the paper's 50-sentence, 400-dimension, training-free constraints, although it remains below the paper's Llama2-7B parallel ACC*BLEU of 16.58.
+
+The verified final job produced the same numbers and wrote artifacts to `checkpoints/language_dimensions_core/predictions_parallel.jsonl` and `checkpoints/baseline_core/no_intervention.jsonl`.
 
 ## Remaining
 
@@ -49,6 +53,8 @@ Job `30b215c6-067` completed the corrected last-token monolingual grid on Qwen2.
 Job `55603b64-952` completed the parallel chat-template grid. The best candidate was layer 19 with alpha 0.1, scoring 54.0 ACC, 9.159 BLEU, and 4.946 ACC*BLEU. French, Chinese, and Spanish showed clear target-language behavior, but German remained at 0 ACC and Japanese BLEU was 0 on detected target-language outputs. A no-intervention baseline is now implemented so the next run can quantify the intervention effect directly.
 
 Job `4a5ada22-7ac` completed the focused 50-sentence method-vs-baseline generation but exited with code 1 because `validate.py` rejected the new `qwen2_5_1_5b_no_control` score key as absent from `reference.json`. The actual results support the paper's core control claim on the substituted model: sparse intervention improves target-language accuracy from 12.4% to 56.4% while keeping the constraint metrics fixed at 50 identification sentences, 400 controlled dimensions, and no training. `reference.json` now includes that no-control row as a metric-less reproduction-only baseline key so validation can accept the additional scored method without inventing paper numbers.
+
+Job `0e6e6d7d-991` reran the final end-to-end reproduction after that metadata fix and completed successfully, confirming the packaged pipeline is usable from a fresh job invocation.
 
 ## Deviations from Paper
 

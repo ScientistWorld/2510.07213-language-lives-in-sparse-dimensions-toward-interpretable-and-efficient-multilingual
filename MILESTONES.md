@@ -4,7 +4,12 @@
 
 ## Progress Log
 
-### [2026-05-31 09:14] - core_claim
+### [2026-05-31 09:08] - core_claim
+- Job `0e6e6d7d-991` reran `scripts/reproduce.sh` end-to-end on one GPU and exited successfully.
+- The job regenerated sparse-dimension method outputs, no-control baseline outputs, `scoring/scores.json`, and passed `python validate.py --compare`.
+- Final verified result remains: sparse parallel intervention improves target-language accuracy from 12.4% to 56.4% under the 50-sentence, 400-dimension, training-free constraints.
+
+### [2026-05-31 09:04] - core_claim
 - Continued audit confirmed the implementation is the paper's actual sparse hidden-dimension algorithm rather than a surrogate.
 - Confirmed `eval/` is method-agnostic, reads generation artifacts, and `python validate.py --compare` passes locally and in the previous CPU validation job.
 - Updated `scripts/run.sh` to submit the full end-to-end reproduction path instead of validation-only.

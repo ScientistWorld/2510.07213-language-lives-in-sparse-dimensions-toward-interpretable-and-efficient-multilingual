@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
+action: done
+gpus: 0
+test: false
 milestone: core_claim
-notes: "End-to-end GPU test job: rerun scripts/reproduce.sh for sparse-dimension method plus no-control baseline, evaluate combined outputs, and validate scores."
+notes: "End-to-end GPU reproduction job 0e6e6d7d-991 passed. Core claim is reproduced on the documented open Qwen2.5-1.5B-Instruct substitute with method-vs-baseline scores and packaged evaluation."
