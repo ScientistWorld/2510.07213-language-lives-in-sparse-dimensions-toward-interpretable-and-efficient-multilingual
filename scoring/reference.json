@@ -147,7 +147,7 @@
         "selected_dimension_count": {
           "higher_is_better": false,
           "coefficient": -0.1,
-          "description": "Number of controlled hidden dimensions, measuring the sparse-control constraint."
+          "description": "Method-reported directly controlled internal resources; lower is better when task quality is comparable."
         },
         "training_free": {
           "higher_is_better": true,

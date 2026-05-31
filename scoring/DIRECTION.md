@@ -6,11 +6,11 @@ This benchmark concerns inference-time control of a pretrained LLM's output lang
 
 ## Core Contribution
 
-The paper's contribution is a lightweight, interpretable representation-level control mechanism for multilingual generation. Future work should improve methods that use internal model signals or inference-time controls to steer output language without retraining the base model.
+The paper's contribution is a lightweight, interpretable control mechanism for multilingual generation. Future work should improve methods that use model-internal evidence or inference-time controls to steer output language without retraining the base model.
 
 ## Approach Scope
 
-Scientists should work within low-resource, inference-time language-control methods for fixed pretrained LLMs. They may change how control signals are estimated from the allowed identification data, how intervention locations or strengths are chosen, how sparse control subsets are selected, or how decoding is made consistent with the control objective.
+Scientists should work within low-resource, inference-time language-control methods for fixed pretrained LLMs. They may change how control signals are estimated from the allowed identification data, when or how strongly controls are applied, how compact the control state is, or how decoding is made consistent with the control objective.
 
 ## Out of Bounds
 
@@ -19,4 +19,4 @@ Scientists should work within low-resource, inference-time language-control meth
 - Training or fine-tuning the base LLM for the primary benchmark.
 - Using external bilingual corpora, dictionaries, translation systems, or language-specific resources beyond the allowed identification data.
 - Optimizing only language identification accuracy while ignoring semantic preservation.
-- Using a method that controls most or all hidden dimensions without reporting the sparsity/resource tradeoff.
+- Using a broad, high-capacity internal control without reporting the resource tradeoff.

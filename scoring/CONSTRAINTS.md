@@ -14,7 +14,7 @@ Evaluate on English-to-French, English-to-German, English-to-Chinese, English-to
 
 ## Resource Budget
 
-The primary submission must remain training-free with respect to the pretrained LLM and must not train an auxiliary language-control model. It may compute statistics from the allowed identification corpus. The number of selected or directly controlled hidden dimensions per language must be reported and compared against the paper's 400-dimension setting.
+The primary submission must remain training-free with respect to the pretrained LLM and must not train an auxiliary language-control model. It may compute statistics from the allowed identification corpus. The method's directly controlled internal resource count per language must be reported and compared against the paper's 400-unit setting.
 
 ## Compliance Checklist
 
@@ -26,4 +26,4 @@ The primary submission must remain training-free with respect to the pretrained 
 - [ ] Language identification uses the 0.5 confidence threshold
 - [ ] No pretrained LLM weight updates are performed
 - [ ] No auxiliary language-control model is trained for the primary benchmark
-- [ ] Selected or controlled dimension count is reported
+- [ ] Directly controlled internal resource count is reported

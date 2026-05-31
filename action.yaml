@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: core_claim
-notes: "CPU validation after fixing scripts/evaluate.sh standalone default to use the packaged core-claim generation artifact."
+notes: "Final verification passed; fixed minor documentation leaks and stale download symlink."

@@ -4,4 +4,4 @@ These experiments evaluate multilingual generation-control artifacts in a method
 
 ## main_multilingual_generation
 
-Tests whether submitted generations for this benchmark setting satisfy the requested target-language condition and remain close to the reference outputs. The metrics report target-language accuracy, corpus BLEU, and their product so systems must balance controllability with generation quality. The same result row records the constraint side of the claim: identification-data count, controlled dimension count, and whether the system remains training-free.
+Tests whether submitted generations for this benchmark setting satisfy the requested target-language condition and remain close to the reference outputs. The metrics report target-language accuracy, corpus BLEU, and their product so systems must balance controllability with generation quality. The same result row records the constraint side of the claim: identification-data count, reported control-resource count, and whether the system remains training-free.

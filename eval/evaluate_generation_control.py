@@ -429,7 +429,7 @@ def write_experiments_md(scores: dict[str, Any], path: Path) -> None:
         if experiment == "identification_efficiency":
             description = "Tests the low-resource setup by recording how many identification examples were used before generation. Lower counts are better when language-control quality remains comparable."
         elif experiment == "sparsity_constraint":
-            description = "Tests whether a submission preserves the sparse-control constraint by reporting how many controlled dimensions or units it uses. Lower counts are better when generation quality remains comparable."
+            description = "Tests whether a submission preserves the compact-control constraint by reporting how many internal control resources it uses. Lower counts are better when generation quality remains comparable."
         elif experiment == "training_free_constraint":
             description = "Tests whether a submission keeps the benchmark's no-training condition. This guards against improving language control by fitting new model parameters or an auxiliary controller."
         else:
@@ -437,8 +437,8 @@ def write_experiments_md(scores: dict[str, Any], path: Path) -> None:
                 "Tests whether submitted generations for this benchmark setting satisfy the requested target-language "
                 "condition and remain close to the reference outputs. The metrics report target-language accuracy, "
                 "corpus BLEU, and their product so systems must balance controllability with generation quality. The "
-                "same result row records the constraint side of the claim: identification-data count, controlled "
-                "dimension count, and whether the system remains training-free."
+                "same result row records the constraint side of the claim: identification-data count, reported "
+                "control-resource count, and whether the system remains training-free."
             )
         lines.extend(
             [

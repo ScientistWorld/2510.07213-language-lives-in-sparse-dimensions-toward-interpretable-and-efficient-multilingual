@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-05-31 09:42] - core_claim
+- Final verification passed `python validate.py --compare` after documentation cleanup.
+- Tightened method-agnostic scoring and evaluation documents so from-scratch agents see the problem and scoring rules without solution details.
+- Confirmed `scripts/download.sh` URLs resolve, committed code has no `shared/` references, eval does not import from method code, and train/test score method keys match.
+
 ### [2026-05-31 09:16] - method_runs
 - Continuation audit confirmed the code implements the paper's sparse language-dimension algorithm, but found packaging issues: the runnable benchmark uses a substituted Qwen2.5 checkpoint and reduced FLORES-only evaluation while some docs still described the direct paper-scale Llama2/FLORES-IWSLT-WMT protocol.
 - Updated the benchmark docs to distinguish direct paper reproduction from the packaged substituted-checkpoint protocol, and changed authoritative evaluation to require the configured fastText detector instead of silently falling back.

@@ -17,10 +17,10 @@ Tests whether the method preserves the low-resource setup used to configure lang
 
 ## Constraint: main_multilingual_generation.selected_dimension_count
 
-Tests whether the method keeps the controlled representation subset sparse rather than relying on broad hidden-state replacement.
+Tests whether the method keeps language control compact rather than relying on broad, high-capacity manipulation of the model state.
 
 - **Metric:** `selected_dimension_count` (lower is better under comparable task performance, with the paper target at 400)
-- **How to run evaluation:** Count the number of hidden dimensions selected or directly controlled per target language.
+- **How to run evaluation:** Count the method-reported directly controlled internal resources per target language.
 
 ## Constraint: main_multilingual_generation.training_free
 
