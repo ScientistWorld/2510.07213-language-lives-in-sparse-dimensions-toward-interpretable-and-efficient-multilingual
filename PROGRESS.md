@@ -2,19 +2,23 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+Documentation and scoring references for the reproduction gym have been drafted from the paper. The problem and evaluation briefings are method-agnostic, while the method briefing describes the paper algorithm.
+
+The paper's core method is implemented in `method/language_dimensions.py`: it computes corpus mean hidden states, selects sparse Top-K language-specific dimensions in monolingual or parallel mode, and applies an inference-time transformer-layer hook that overwrites only those dimensions during generation.
+
+The evaluator in `eval/evaluate_generation_control.py` reads JSONL generation artifacts and computes target-language accuracy with fastText language ID when available, BLEU on successful target-language generations, ACC*BLEU, and resource/constraint metrics.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No reproduced run results are reported yet. `scoring/reference.json` records the paper's Llama2-7B Table 2 multilingual generation control values for Neuron-Kojima, Neuron-Tang, Ours (Monolingual), and Ours (Parallel), with ACC*BLEU derived as `ACC * BLEU / 100`.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+The first compute job should run `scripts/run.sh`, which executes the monolingual setting on FLORES-200 with Qwen2.5-1.5B-Instruct and writes real generations plus `scoring/scores.json`.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+The original Llama2 family is gated and not available in the current shared model cache. The first run uses a smaller open-weight multilingual causal LM already cached locally to verify the same algorithmic intervention.
 
 ## Deviations from Paper
 
@@ -35,3 +39,6 @@
      The test: could someone reading your code identify which algorithm from
      the paper you implemented? If not, you replaced the method. -->
 
+The paper evaluates Llama2-7B/13B, Llama3.1-8B, and Aya23-8B. The initial job uses Qwen2.5-1.5B-Instruct because the original Llama2 weights are gated and the cached Qwen model is small enough for a fast smoke reproduction. This changes the model resource, not the algorithm: the same hidden-state mean-difference Top-K selection and dimension-overwrite intervention are used.
+
+The initial job uses `top_k=200` rather than 400 to keep the selected fraction comparable on a smaller model and reduce first-run risk. If results are weak, the next iteration should try `top_k=400` and a small alpha/layer grid.
