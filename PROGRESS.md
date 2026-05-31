@@ -30,6 +30,8 @@ Job `ce5dee5b-44d` completed both identification and generation for the monoling
 
 Job `4d494856-f48` scored those generations successfully. The first reproduced configuration reached 25.0 ACC and 0.009 ACC*BLEU, far below the paper's Llama2-7B monolingual ACC*BLEU of 16.67 and not sufficient for `core_claim`. The next job performs the same paper intervention with the paper's top-400 dimensions and a small alpha grid, then keeps the best run by ACC*BLEU.
 
+Job `e0f25a94-29d` failed before completing the first alpha candidate. `device_map="auto"` placed the hooked transformer layer on a different CUDA device than the first model parameter, so the intervention tensors were created on the wrong device. The hook now moves the sparse indices and values to the actual hidden-state device at hook time.
+
 ## Deviations from Paper
 
 <!-- Do not edit this section unless you deviated from the paper's original setup.

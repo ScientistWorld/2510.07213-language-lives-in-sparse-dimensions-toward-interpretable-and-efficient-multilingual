@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run top-400 monolingual language-dimension intervention with a small alpha grid and keep the best ACC*BLEU score; current alpha=0.4/top-200 score is too weak for core_claim."
+notes: "Retry top-400 alpha grid after making the intervention hook device-local for sharded model layers."

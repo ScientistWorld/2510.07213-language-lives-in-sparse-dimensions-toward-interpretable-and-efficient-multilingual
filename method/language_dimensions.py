@@ -141,13 +141,9 @@ def build_prompt(source: str) -> str:
 
 def attach_intervention(model, layer: int, indices: torch.Tensor, values: torch.Tensor, alpha: float):
     block = model.model.layers[layer]
-    device = next(model.parameters()).device
-    dtype = next(model.parameters()).dtype
-    indices = indices.to(device=device, dtype=torch.long)
-    values = values.to(device=device, dtype=dtype)
+    indices = indices.to(dtype=torch.long)
     if values.numel() != indices.numel():
         values = values[indices]
-    values = values * alpha
 
     def hook(_module, _inputs, output):
         if isinstance(output, tuple):
@@ -156,7 +152,9 @@ def attach_intervention(model, layer: int, indices: torch.Tensor, values: torch.
         else:
             hidden = output.clone()
             rest = None
-        hidden[..., indices] = values
+        local_indices = indices.to(device=hidden.device)
+        local_values = values.to(device=hidden.device, dtype=hidden.dtype) * alpha
+        hidden[..., local_indices] = local_values
         if rest is None:
             return hidden
         return (hidden, *rest)

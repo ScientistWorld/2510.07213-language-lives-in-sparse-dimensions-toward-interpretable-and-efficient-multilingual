@@ -28,4 +28,8 @@
 - The reproduced configuration scored only 25.0 ACC and 0.009 ACC*BLEU, so `core_claim` is not supported yet.
 - Added paper-style hyperparameter search over intervention strength with top-400 sparse dimensions for the next GPU run.
 
+### [2026-05-31 06:55] - method_runs
+- Job `e0f25a94-29d` failed before finishing the first alpha candidate because model sharding put the intervention layer on a different CUDA device.
+- Patched the forward hook to place sparse intervention tensors on the hidden-state device for each hooked call.
+
 ## Stop Justification
