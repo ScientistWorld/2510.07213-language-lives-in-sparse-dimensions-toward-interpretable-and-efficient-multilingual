@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -51,5 +51,10 @@
 - Job `55603b64-952` completed the parallel chat-template grid and validated `scores.json`.
 - Best candidate improved to 54.0 ACC and 4.946 ACC*BLEU while preserving the 50-sentence, 400-dimension, training-free constraints.
 - Added a no-intervention Qwen2.5-Instruct baseline and prepared a focused method-vs-baseline run before claiming `core_claim`.
+
+### [2026-05-31 08:51] - core_claim
+- Job `4a5ada22-7ac` completed 250 sparse-intervention generations and 250 no-intervention baseline generations on the same FLORES-200 devtest slice.
+- Sparse intervention improved target-language accuracy from 12.4% to 56.4% and ACC*BLEU from 2.614 to 3.906 while preserving the paper's 50-sentence, 400-dimension, training-free constraints.
+- The job failed only because validation rejected the reproduction-only baseline key; `reference.json` now includes that key without paper metrics so the existing results can validate.
 
 ## Stop Justification
