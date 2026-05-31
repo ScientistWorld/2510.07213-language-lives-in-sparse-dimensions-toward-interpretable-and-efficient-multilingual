@@ -10,7 +10,7 @@ set -e
 
 cd /home/user
 
-MODE="${1:-monolingual}"
+MODE="${1:-parallel}"
 LANGUAGES="${LANGUAGES:-fr,de,es,zh,ja}"
 MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen2.5-1.5B-Instruct}"
 TOP_K="${TOP_K:-400}"
@@ -22,6 +22,7 @@ INTERVENTION_POSITION="${INTERVENTION_POSITION:-last}"
 ANCHOR_LAYER="${ANCHOR_LAYER:-20}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-96}"
 OUT_DIR="${OUT_DIR:-checkpoints/language_dimensions}"
+USE_CHAT_TEMPLATE="${USE_CHAT_TEMPLATE:-1}"
 
 python method/language_dimensions.py identify \
   --mode "$MODE" \
@@ -31,6 +32,11 @@ python method/language_dimensions.py identify \
   --identification-sentences "$IDENTIFICATION_SENTENCES" \
   --anchor-layer "$ANCHOR_LAYER" \
   --output-dir "$OUT_DIR"
+
+generate_extra=()
+if [ "$USE_CHAT_TEMPLATE" = "1" ]; then
+  generate_extra+=(--use-chat-template)
+fi
 
 python method/language_dimensions.py generate \
   --mode "$MODE" \
@@ -42,6 +48,7 @@ python method/language_dimensions.py generate \
   --alpha "$ALPHA" \
   --intervention-layer "$INTERVENTION_LAYER" \
   --intervention-position "$INTERVENTION_POSITION" \
-  --max-new-tokens "$MAX_NEW_TOKENS"
+  --max-new-tokens "$MAX_NEW_TOKENS" \
+  "${generate_extra[@]}"
 
 bash scripts/evaluate.sh "$OUT_DIR/predictions_${MODE}.jsonl"

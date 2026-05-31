@@ -42,4 +42,9 @@
 - Diagnosed a likely over-broad hook: the implementation overwrote selected dimensions at every token position, causing severe generation corruption.
 - Patched generation to overwrite only the current/last token hidden vector by default, while keeping an `all` option for comparison.
 
+### [2026-05-31 08:04] - method_runs
+- Job `30b215c6-067` completed the corrected last-token monolingual Qwen2.5 grid and validated `scores.json`.
+- Best candidate scored 24.0 ACC and 0.038 ACC*BLEU, still far below the paper's reported Llama2-7B monolingual ACC*BLEU of 16.67.
+- Prepared the next run to test the paper's parallel identification variant with chat-template generation for the substituted instruct checkpoint.
+
 ## Stop Justification

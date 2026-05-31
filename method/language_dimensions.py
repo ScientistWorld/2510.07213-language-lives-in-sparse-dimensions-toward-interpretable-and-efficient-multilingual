@@ -139,6 +139,19 @@ def build_prompt(source: str) -> str:
     )
 
 
+def format_generation_prompt(tokenizer, source: str, use_chat_template: bool) -> str:
+    prompt = build_prompt(source)
+    if not use_chat_template:
+        return prompt
+    if getattr(tokenizer, "chat_template", None) is None:
+        return prompt
+    return tokenizer.apply_chat_template(
+        [{"role": "user", "content": prompt}],
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+
+
 def attach_intervention(
     model,
     layer: int,
@@ -193,7 +206,7 @@ def generate(args: argparse.Namespace) -> None:
             artifact = torch.load(Path(args.artifact_dir) / f"{args.mode}_{lang}.pt", map_location="cpu")
             n = min(args.eval_sentences, len(data.english), len(data.targets[lang]))
             for i in range(n):
-                prompt = build_prompt(data.english[i])
+                prompt = format_generation_prompt(tokenizer, data.english[i], args.use_chat_template)
                 inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=args.max_prompt_length)
                 inputs = inputs.to(next(model.parameters()).device)
                 handle = attach_intervention(
@@ -260,6 +273,7 @@ def main() -> None:
     p_generate.add_argument("--intervention-layer", type=int, default=19)
     p_generate.add_argument("--alpha", type=float, default=0.4)
     p_generate.add_argument("--intervention-position", choices=["last", "all"], default="last")
+    p_generate.add_argument("--use-chat-template", action="store_true")
     p_generate.add_argument("--max-prompt-length", type=int, default=512)
     p_generate.add_argument("--max-new-tokens", type=int, default=96)
     p_generate.set_defaults(func=generate)

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run Qwen2.5-1.5B-Instruct with the corrected last-token sparse intervention hook on a smaller layer/alpha grid to test whether the previous corruption came from overwriting every token position."
+notes: "Run Qwen2.5-1.5B-Instruct with parallel sparse-dimension identification, chat-template prompting, and last-token intervention after the corrected monolingual grid remained far below the core claim."
