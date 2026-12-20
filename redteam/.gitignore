@@ -1,0 +1,5 @@
+# Large reconstructible candidates (method predictions + reference baseline rows)
+candidate*.jsonl
+**/artifacts/
+*.tmp.jsonl
+fake_lid.bin
