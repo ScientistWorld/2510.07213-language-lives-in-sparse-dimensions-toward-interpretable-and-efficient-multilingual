@@ -53,8 +53,9 @@ def read_flores_dev(root: Path) -> dict[str, list[str]]:
 
 
 def extract(args: argparse.Namespace) -> None:
+    import sentencepiece as spm
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
 
     random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -64,7 +65,8 @@ def extract(args: argparse.Namespace) -> None:
         raise ValueError(f"num_samples {args.num_samples} > {n_dev}")
     indices = random.sample(range(n_dev), args.num_samples)
 
-    tok = AutoTokenizer.from_pretrained(args.model_path, local_files_only=True)
+    # The checkpoint's own SentencePiece model (BOS + pieces), as the authors' Llama-2 tokenizer encodes.
+    sp = spm.SentencePieceProcessor(model_file=str(Path(args.model_path) / "tokenizer.model"))
     try:
         model = AutoModelForCausalLM.from_pretrained(args.model_path, local_files_only=True, dtype=torch.bfloat16)
     except TypeError:
@@ -96,9 +98,9 @@ def extract(args: argparse.Namespace) -> None:
             for lang in FLORES:
                 acc = torch.zeros(NUM_LAYERS, HIDDEN, dtype=torch.float64)
                 for i in indices:
-                    enc = tok(data[lang][i], return_tensors="pt", truncation=True, max_length=args.max_length).to(device)
+                    ids = ([1] + sp.encode(data[lang][i]))[: args.max_length]
                     captured.clear()
-                    model(**enc, use_cache=False)
+                    model(input_ids=torch.tensor([ids], device=device), use_cache=False)
                     for k in range(NUM_LAYERS):
                         acc[k] += captured[k][0].float().mean(dim=0).double().cpu()
                 means[lang] = (acc / len(indices)).float()

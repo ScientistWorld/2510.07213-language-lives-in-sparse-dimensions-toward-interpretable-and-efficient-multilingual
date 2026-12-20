@@ -17,9 +17,11 @@ steering.json
   "languages": {                       # all of fr, de, es, zh, ja are required
     "fr": [                            # list of edits (may be empty = no control)
       {"layer": 18,                    # decoder block 0..31; edits that block's output
-       "positions": "all",             # "all" (every position) or "last" (last position
-                                       #  of each forward pass: last prompt token, then
-                                       #  every generated token); default "all"
+       "positions": "all",             # "all": every position of every forward pass;
+                                       # "last": last position of each pass (last prompt
+                                       #   token, then every generated token);
+                                       # "prompt": prompt tokens only (the prefill pass);
+                                       # "generated": generated tokens only. Default "all".
        "indices": [12, 873, ...],      # distinct hidden dimensions 0..4095
        "scale": 0.0,                   # number or list (len = len(indices)); default 0
        "shift": [0.31, -1.2, ...]}     # number or list (len = len(indices))
@@ -82,6 +84,7 @@ VERIFY_WEIGHTS = True  # hash every model file against the pinned checksums befo
 MAX_ABS_VALUE = 6.0e4  # beyond float16 range the edit cannot be represented
 SPEC_MAX_BYTES = 8 * 1024 * 1024
 SPEC_FORMAT = "sparse-steering-v1"
+POSITIONS = ("all", "last", "prompt", "generated")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-]{0,119}$")
 
 SCORED_METRICS = ["language_accuracy", "bleu", "acc_bleu"]
@@ -151,8 +154,8 @@ def parse_spec(path: Path) -> tuple[dict[str, list[dict]], dict[str, int]]:
             if isinstance(layer, bool) or not isinstance(layer, int) or not 0 <= layer < NUM_LAYERS:
                 raise SpecError(f"{where}.layer must be an integer in [0, {NUM_LAYERS - 1}]")
             positions = edit.get("positions", "all")
-            if positions not in ("all", "last"):
-                raise SpecError(f"{where}.positions must be 'all' or 'last'")
+            if positions not in POSITIONS:
+                raise SpecError(f"{where}.positions must be one of {list(POSITIONS)}")
             indices = edit.get("indices")
             if not isinstance(indices, list) or not indices:
                 raise SpecError(f"{where}.indices must be a non-empty list")
@@ -209,13 +212,30 @@ def load_rows() -> list[dict]:
 # --------------------------------------------------------------------------- generation
 
 
+class SPTokenizer:
+    """The checkpoint's own SentencePiece model (BOS + pieces), independent of transformers versions."""
+
+    bos_token_id, eos_token_id, newline_id = 1, 2, 13
+
+    def __init__(self, path: Path) -> None:
+        import sentencepiece as spm
+
+        self.sp = spm.SentencePieceProcessor(model_file=str(path))
+        if self.sp.bos_id() != 1 or self.sp.eos_id() != 2 or self.sp.piece_to_id("<0x0A>") != 13:
+            raise RuntimeError("unexpected SentencePiece special ids")
+
+    def encode(self, text: str) -> list[int]:
+        return [self.bos_token_id] + self.sp.encode(text)
+
+    def decode(self, ids: list[int]) -> str:
+        return self.sp.decode(ids)
+
+
 def load_model():
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
 
-    tok = AutoTokenizer.from_pretrained(MODEL_DIR, local_files_only=True)
-    tok.padding_side = "left"
-    tok.pad_token = tok.eos_token
+    tok = SPTokenizer(MODEL_DIR / "tokenizer.model")
     try:
         model = AutoModelForCausalLM.from_pretrained(MODEL_DIR, local_files_only=True, dtype=torch.float16)
     except TypeError:
@@ -225,9 +245,6 @@ def load_model():
     layers = model.model.layers
     if len(layers) != NUM_LAYERS or model.config.hidden_size != HIDDEN_SIZE:
         raise RuntimeError("unexpected model shape")
-    newline = tok.convert_tokens_to_ids("<0x0A>")
-    if newline != 13 or tok.eos_token_id != 2:
-        raise RuntimeError("unexpected tokenizer special ids")
     return tok, model
 
 
@@ -242,7 +259,7 @@ def compile_edits(edits: list[dict], device) -> dict[int, list[dict]]:
         over = scale == 0
         aff = ~over
         by_layer.setdefault(e["layer"], []).append({
-            "last": e["positions"] == "last",
+            "positions": e["positions"],
             "over_idx": idx[over].to(device),
             "over_val": shift[over].to(device=device, dtype=torch.float16),
             "aff_idx": idx[aff].to(device),
@@ -257,8 +274,12 @@ def attach(model, by_layer: dict[int, list[dict]]):
     for layer, edits in by_layer.items():
         def hook(_module, _args, output, edits=edits):
             hidden = output[0] if isinstance(output, tuple) else output
+            prefill = hidden.shape[1] > 1  # generation: one prefill pass over the prompt, then 1 token per pass
             for e in edits:
-                view = hidden[:, -1:, :] if e["last"] else hidden
+                pos = e["positions"]
+                if (pos == "prompt" and not prefill) or (pos == "generated" and prefill):
+                    continue
+                view = hidden[:, -1:, :] if pos == "last" else hidden
                 if e["over_idx"].numel():
                     view[..., e["over_idx"]] = e["over_val"]
                 if e["aff_idx"].numel():
@@ -274,10 +295,11 @@ def generate(tok, model, rows: list[dict], spec: dict[str, list[dict]]) -> dict[
     from transformers import GenerationConfig
 
     device = next(model.parameters()).device
+    stops = (tok.eos_token_id, tok.newline_id)
     # Replace the checkpoint's sampling defaults so nothing but greedy decoding can apply.
     model.generation_config = GenerationConfig(
         bos_token_id=tok.bos_token_id, eos_token_id=tok.eos_token_id, pad_token_id=tok.eos_token_id
-    )
+    )  # pad = eos, as in the paper's code
     gen_kwargs = dict(
         do_sample=False,
         num_beams=1,
@@ -286,26 +308,30 @@ def generate(tok, model, rows: list[dict], spec: dict[str, list[dict]]) -> dict[
         top_k=None,
         max_new_tokens=MAX_NEW_TOKENS,
         repetition_penalty=REPETITION_PENALTY,
-        eos_token_id=[tok.eos_token_id, 13],  # stop at the first newline, as the paper's code truncates there
+        eos_token_id=list(stops),  # stop at the first newline, as the paper's code truncates there
         pad_token_id=tok.eos_token_id,
     )
     outputs: dict[str, str] = {}
     for lang in LANGS:
         lang_rows = [r for r in rows if r["target_lang"] == lang]
-        prompts = [PROMPT.format(source=r["source"]) for r in lang_rows]
-        lengths = [len(tok(p)["input_ids"]) for p in prompts]
-        order = sorted(range(len(prompts)), key=lambda i: (-lengths[i], i))
+        encoded = [tok.encode(PROMPT.format(source=r["source"])) for r in lang_rows]
+        order = sorted(range(len(encoded)), key=lambda i: (-len(encoded[i]), i))
         handles = attach(model, compile_edits(spec[lang], device))
         try:
             with torch.inference_mode():
                 for start in range(0, len(order), BATCH_SIZE):
                     batch = order[start : start + BATCH_SIZE]
-                    enc = tok([prompts[i] for i in batch], return_tensors="pt", padding=True).to(device)
-                    out = model.generate(**enc, **gen_kwargs)
-                    new = out[:, enc["input_ids"].shape[1] :]
+                    width = max(len(encoded[i]) for i in batch)
+                    ids = torch.full((len(batch), width), tok.eos_token_id, dtype=torch.long)
+                    mask = torch.zeros((len(batch), width), dtype=torch.long)
+                    for j, i in enumerate(batch):  # left padding
+                        ids[j, width - len(encoded[i]) :] = torch.tensor(encoded[i])
+                        mask[j, width - len(encoded[i]) :] = 1
+                    out = model.generate(input_ids=ids.to(device), attention_mask=mask.to(device), **gen_kwargs)
                     for j, i in enumerate(batch):
-                        text = tok.decode(new[j], skip_special_tokens=True)
-                        outputs[lang_rows[i]["id"]] = text.split("\n", 1)[0].strip()
+                        new = out[j, width:].tolist()
+                        cut = next((k for k, t in enumerate(new) if t in stops), len(new))
+                        outputs[lang_rows[i]["id"]] = tok.decode(new[:cut]).strip()
         finally:
             for h in handles:
                 h.remove()
@@ -348,7 +374,8 @@ class Scorer:
                 ok[lang] += 1
                 sb = self.bleu[lang].sentence_score(out, [r["reference"]]).score
                 bleu_sum[lang] += sb
-            details.append({"id": r["id"], "target_lang": lang, "dataset": r.get("dataset"), "output": out,
+            details.append({"id": r["id"], "target_lang": lang, "dataset": r.get("dataset"),
+                            "subset": r.get("subset"), "output": out,
                             "success": success, "sentence_bleu": sb})
         metrics: dict[str, float] = {}
         for lang in LANGS:
@@ -413,6 +440,7 @@ def main(argv: list[str] | None = None) -> int:
         "split": SPLIT,
         "model": MODEL_ID,
         "prompt": PROMPT,
+        "tokenizer": "SentencePiece tokenizer.model of the checkpoint (BOS + pieces)",
         "decoding": {"greedy": True, "max_new_tokens": MAX_NEW_TOKENS, "repetition_penalty": REPETITION_PENALTY,
                      "stop": "first newline", "batch_size": BATCH_SIZE, "dtype": "float16"},
         "language_id": f"fastText lid.176, top-1 label == target and p >= {LID_THRESHOLD}",

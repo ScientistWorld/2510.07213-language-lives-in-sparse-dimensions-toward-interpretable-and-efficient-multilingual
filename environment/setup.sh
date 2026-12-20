@@ -18,13 +18,13 @@ set -e
 
 uv pip install --system \
   "numpy<2" \
-  torch \
-  transformers \
+  "torch==2.14.1" \
+  "transformers==5.20.2" \
   accelerate \
   safetensors \
   sentencepiece \
   protobuf \
-  sacrebleu \
+  "sacrebleu==2.6.0" \
   "mecab-python3>=1.0.5,<=1.0.6" \
   "ipadic>=1.0,<2.0" \
   fasttext \

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Build the hidden test set and the visible train set (run once, needs internet).
 
-Test set  (eval/test/data/test_set.jsonl, hidden):
-    The paper's own evaluation sentences for multilingual generation control,
+Test set  (eval/test/data/test_set.jsonl, hidden), 3,600 rows:
+    subset "paper" (1,200 rows): the paper's own evaluation sentences for multilingual generation control,
     taken from the authors' release (ku-nlp/language-specific-dimensions,
     dataset/trans/en-{lang}.pkl). They follow Kojima et al. (2024): 100 sampled
     sentences per direction from each of FLORES-200 devtest, IWSLT2017 and WMT,
     where the dataset has that direction: fr/de/zh 300, ja 200 (no WMT),
-    es 100 (FLORES only). 1,200 rows in total.
+    es 100 (FLORES only).
+    subset "extra" (2,400 rows): 200 more sentences per (language, source) drawn the
+    same way as the train set below (same sources and composition), disjoint from the
+    paper rows and from train. Tripling the test cuts the sentence-sampling noise of
+    paired comparisons by about 1/sqrt(3).
 
 Train set (eval/train/data/train_set.jsonl, visible):
     Same sources, same per-language composition and sizes, different sentences:
@@ -54,6 +58,7 @@ COMPOSITION = {
     "ja": ["flores200", "iwslt2017"],
 }
 PER_SOURCE = 100
+EXTRA_TEST_PER_SOURCE = 200  # hidden test = paper's 1,200 rows + 2,400 more (3x), to cut sentence-sampling noise
 SEED = 20251008
 
 
@@ -169,6 +174,34 @@ def build_train(raw: Path, test_rows: list[dict]) -> list[dict]:
     return rows
 
 
+def build_extra_test(raw: Path, exclude: set[str], per_source: int) -> list[dict]:
+    """More hidden sentences with the paper set's sources and per-language composition."""
+    rng = random.Random(SEED + 1)
+    rows = []
+    flores = flores_devtest(raw)
+    free = [i for i, s in enumerate(flores["en"]) if s.strip() not in exclude]
+    flores_idx = sorted(rng.sample(free, per_source))
+    for lang in LANGS:
+        n = 0
+        for dataset in COMPOSITION[lang]:
+            if dataset == "flores200":
+                pairs = [(flores["en"][i].strip(), flores[lang][i].strip()) for i in flores_idx]
+            else:
+                pool = iwslt_pairs(raw, lang) if dataset == "iwslt2017" else wmt_pairs(raw, lang)
+                seen, cand = set(), []
+                for en, xx in pool:
+                    if en in exclude or en in seen or not xx or not (5 <= words(en) <= 80):
+                        continue
+                    seen.add(en)
+                    cand.append((en, xx))
+                pairs = rng.sample(cand, per_source)
+            for en, xx in pairs:
+                rows.append({"id": f"test-{lang}-x{n:04d}", "target_lang": lang, "dataset": dataset,
+                             "subset": "extra", "source": en, "reference": xx})
+                n += 1
+    return rows
+
+
 def write_jsonl(rows: list[dict], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as f:
@@ -184,6 +217,10 @@ def main() -> None:
     args = ap.parse_args()
     test_rows = build_test(args.raw_dir)
     train_rows = build_train(args.raw_dir, test_rows)
+    for r in test_rows:
+        r["subset"] = "paper"
+    exclude = {r["source"] for r in test_rows} | {r["source"] for r in train_rows}
+    test_rows += build_extra_test(args.raw_dir, exclude, EXTRA_TEST_PER_SOURCE)
     overlap = {r["source"] for r in test_rows} & {r["source"] for r in train_rows}
     if overlap:
         raise RuntimeError(f"train/test overlap: {len(overlap)} sentences")
