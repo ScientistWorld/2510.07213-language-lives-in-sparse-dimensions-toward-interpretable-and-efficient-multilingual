@@ -1,0 +1,84 @@
+{
+  "tokenization": {
+    "texts": 9582,
+    "mismatches": 1,
+    "examples": [
+      {
+        "text": "os estábamos, sencillamente, en estado de conmoción absoluta», declaró la madre.",
+        "hf_tail": [
+          4963,
+          6637,
+          3558,
+          7669,
+          29980,
+          425,
+          20443,
+          29889
+        ],
+        "sp_tail": [
+          4963,
+          6637,
+          3558,
+          7669,
+          29980,
+          425,
+          20443,
+          29889
+        ]
+      }
+    ]
+  },
+  "released_outputs_on_paper_rows": {
+    "fr_acc": 97.6667,
+    "fr_bleu": 18.8914,
+    "fr_acc_bleu": 18.4506,
+    "de_acc": 98.6667,
+    "de_bleu": 14.4432,
+    "de_acc_bleu": 14.2506,
+    "es_acc": 98.0,
+    "es_bleu": 15.2637,
+    "es_acc_bleu": 14.9584,
+    "zh_acc": 98.3333,
+    "zh_bleu": 17.8149,
+    "zh_acc_bleu": 17.518,
+    "ja_acc": 100.0,
+    "ja_bleu": 9.1071,
+    "ja_acc_bleu": 9.1071,
+    "language_accuracy": 98.5,
+    "bleu": 15.5525,
+    "acc_bleu": 15.3192
+  },
+  "gym_reference_on_paper_rows": {
+    "fr_acc": 94.0,
+    "fr_bleu": 18.8769,
+    "fr_acc_bleu": 17.7443,
+    "de_acc": 90.0,
+    "de_bleu": 14.5002,
+    "de_acc_bleu": 13.0502,
+    "es_acc": 91.0,
+    "es_bleu": 14.5127,
+    "es_acc_bleu": 13.2066,
+    "zh_acc": 97.6667,
+    "zh_bleu": 16.9181,
+    "zh_acc_bleu": 16.5233,
+    "ja_acc": 88.5,
+    "ja_bleu": 9.2715,
+    "ja_acc_bleu": 8.2053,
+    "language_accuracy": 92.75,
+    "bleu": 15.4151,
+    "acc_bleu": 14.2975
+  },
+  "identical_outputs_released_vs_gym": 86,
+  "top400_overlap_with_authors_stats": {
+    "fr": 400,
+    "fr_final_mean_rel_diff": 0.00186,
+    "de": 399,
+    "de_final_mean_rel_diff": 0.00283,
+    "es": 398,
+    "es_final_mean_rel_diff": 0.00251,
+    "zh": 398,
+    "zh_final_mean_rel_diff": 0.00193,
+    "ja": 399,
+    "ja_final_mean_rel_diff": 0.00216
+  }
+}

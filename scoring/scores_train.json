@@ -19,14 +19,15 @@
     "status": {
       "llama2_7b_no_control": "ok",
       "llama2_7b_sparse_parallel": "ok"
-    }
+    },
+    "tokenizer": "SentencePiece tokenizer.model of the checkpoint (BOS + pieces)"
   },
   "experiments": {
     "main_multilingual_generation": {
       "results": {
         "llama2_7b_no_control": {
-          "acc_bleu": 2.1195,
-          "bleu": 17.1855,
+          "acc_bleu": 2.0824,
+          "bleu": 16.8847,
           "de_acc": 0.6667,
           "de_acc_bleu": 0.1514,
           "de_bleu": 22.7037,
@@ -38,35 +39,35 @@
           "fr_acc_bleu": 0.0,
           "fr_bleu": 0.0,
           "ja_acc": 4.5,
-          "ja_acc_bleu": 0.2312,
-          "ja_bleu": 5.1384,
+          "ja_acc_bleu": 0.2342,
+          "ja_bleu": 5.2047,
           "language_accuracy": 12.3333,
           "valid": 1.0,
           "zh_acc": 45.0,
-          "zh_acc_bleu": 8.1093,
-          "zh_bleu": 18.0206
+          "zh_acc_bleu": 7.9589,
+          "zh_bleu": 17.6864
         },
         "llama2_7b_sparse_parallel": {
-          "acc_bleu": 15.0613,
-          "bleu": 15.9238,
-          "de_acc": 94.0,
-          "de_acc_bleu": 14.4094,
-          "de_bleu": 15.3291,
+          "acc_bleu": 15.0274,
+          "bleu": 15.888,
+          "de_acc": 94.3333,
+          "de_acc_bleu": 14.4915,
+          "de_bleu": 15.362,
           "edited_coordinates": 400.0,
           "es_acc": 91.0,
-          "es_acc_bleu": 15.1327,
-          "es_bleu": 16.6294,
+          "es_acc_bleu": 15.1891,
+          "es_bleu": 16.6913,
           "fr_acc": 96.0,
-          "fr_acc_bleu": 19.2117,
-          "fr_bleu": 20.0122,
+          "fr_acc_bleu": 19.1457,
+          "fr_bleu": 19.9434,
           "ja_acc": 89.5,
-          "ja_acc_bleu": 7.6718,
-          "ja_bleu": 8.5719,
+          "ja_acc_bleu": 7.6076,
+          "ja_bleu": 8.5001,
           "language_accuracy": 94.5833,
           "valid": 1.0,
-          "zh_acc": 98.3333,
-          "zh_acc_bleu": 16.4653,
-          "zh_bleu": 16.7444
+          "zh_acc": 98.0,
+          "zh_acc_bleu": 16.3376,
+          "zh_bleu": 16.671
         }
       }
     }
