@@ -1,0 +1,12 @@
+weaker_5_sentences gen 13
+weaker_5_sentences gen 21
+weaker_5_sentences gen 42
+weaker_random_dims gen 13
+weaker_random_dims gen 21
+weaker_random_dims gen 42
+better_tuned_grid seedgen 21 16 0.05 de
+better_tuned_grid seedgen 21 19 0.05 fr,de,es,zh,ja
+better_tuned_grid seedgen 21 22 0.3 ja
+better_tuned_grid seedgen 42 16 0.05 de
+better_tuned_grid seedgen 42 19 0.05 fr,de,es,zh,ja
+better_tuned_grid seedgen 42 22 0.3 ja
