@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Final hardening job: reference + baseline rerun alone from final code (SentencePiece tokenization, 3,600-row hidden test), fidelity diagnostics, seed reruns, weaker/better variants, train-split grid + headroom candidates, shortcuts, paired bootstrap."
+notes: "Hardening complete (HARDENING.md). Evaluator-owned hidden test on Llama-2-7B in the paper's own setting (3,600 prompts incl. the authors' 1,200); reference 14.30 ACC*BLEU vs no-control 2.22; better variant +0.65..+0.94 per seed; all REDTEAM shortcuts inexpressible or failed; scripts/run.sh reproduces the reference."
