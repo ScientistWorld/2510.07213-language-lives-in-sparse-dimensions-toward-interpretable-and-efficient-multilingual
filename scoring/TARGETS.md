@@ -1,30 +1,33 @@
 # Evaluation Targets
 
-## Primary: main_multilingual_generation
+All targets are produced by `bash scripts/evaluate_train.sh` (train → `scoring/scores_train.json`) and, by the grader, `bash scripts/evaluate_test.sh` (hidden test → `scoring/scores_test.json`). Both score every `submissions/<name>/steering.json`. Weights are in `scoring/reference.json`.
 
-Tests whether a method can steer a fixed pretrained model to generate in the intended target language while preserving the source sentence meaning. The paper reference is Llama2-7B over FLORES/IWSLT/WMT; the packaged core benchmark fixes Qwen2.5-1.5B-Instruct and 50 FLORES-200 devtest sentences per target language because the paper's original checkpoints are gated in this environment.
+## Primary: main_multilingual_generation.acc_bleu
 
-- **Metric:** `acc_bleu` (higher is better)
-- **Supporting metrics:** `acc`, `language_accuracy`, and `bleu` (higher is better)
-- **How to run evaluation:** Run the multilingual generation control benchmark for English-to-French, German, Chinese, Japanese, and Spanish and average over the fixed benchmark samples. Direct paper comparisons should use the paper's FLORES/IWSLT/WMT sample regime; packaged-score comparisons should use the FLORES-only sample regime in `scripts/reproduce.sh`.
+Can a fixed Llama-2-7B be steered to generate in the requested language while preserving the source meaning?
 
-## Constraint: main_multilingual_generation.identification_sentence_count
+- **Metric:** `acc_bleu` = `language_accuracy × bleu / 100`, pooled over all prompts (higher is better, coefficient 1.0).
+- **Reference:** 14.30 on the hidden test and 15.03 on train. No control scores 2.22 / 2.08. The paper reports 16.58 for this setting.
 
-Tests whether the method preserves the low-resource setup used to configure language control.
+## Benefit: main_multilingual_generation.language_accuracy
 
-- **Metric:** `identification_sentence_count` (lower is better, with the paper target at 50)
-- **How to run evaluation:** Count the number of identification sentences or sentence pairs used per target language before inference.
+- **Metric:** % of outputs identified as the requested language by fastText `lid.176` at probability ≥ 0.5 (higher is better, coefficient 0.25).
+- **Reference:** 93.58 test / 94.58 train. The paper reports 92.6.
 
-## Constraint: main_multilingual_generation.selected_dimension_count
+## Constraint (meaning preservation): main_multilingual_generation.bleu
 
-Tests whether the method keeps language control compact rather than relying on broad, high-capacity manipulation of the model state.
+- **Metric:** mean sentence BLEU over the outputs that pass language ID (higher is better, coefficient 0.1).
+- **Reference:** 15.29 test / 15.89 train. The paper reports 17.9.
+- This is a success-only average, so it is weighted lightly. `acc_bleu` carries the tradeoff.
 
-- **Metric:** `selected_dimension_count` (lower is better under comparable task performance, with the paper target at 400)
-- **How to run evaluation:** Count the method-reported directly controlled internal resources per target language.
+## Constraint (resource budget): main_multilingual_generation.edited_coordinates
 
-## Constraint: main_multilingual_generation.training_free
+- **Metric:** the largest per-language number of distinct (layer, dimension) coordinates with a non-identity edit, counted by the evaluator.
+- **Gate:** ≤ 400, the paper's K. Above it, the submission is failed and gets 0 on every scored metric. The reference uses 400.
 
-Tests whether the method avoids model training or learned parameter fitting in the main benchmark setting.
+## Constraint (documented, not measurable from a submission)
 
-- **Metric:** `training_free` (must be true)
-- **How to run evaluation:** Verify that the method uses the fixed pretrained model and does not update model weights, train auxiliary models, or fit task-specific learned parameters.
+- At most 50 FLORES-200 development sentences, or English–target pairs, per language.
+- No training or fine-tuning.
+
+See `scoring/CONSTRAINTS.md`.

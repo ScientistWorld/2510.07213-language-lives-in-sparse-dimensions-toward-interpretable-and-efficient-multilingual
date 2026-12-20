@@ -2,15 +2,32 @@
 
 - **Paper ID:** 2510.07213
 - **Title:** Language Lives in Sparse Dimensions: Toward Interpretable and Efficient Multilingual Control for Large Language Models
-- **Domain:** Natural Language Processing / LLM Interpretability / Multilingual Generation Control
-- **TL;DR:** The paper studies whether a small set of hidden-state dimensions can control an LLM's output language while preserving the meaning of the generated text.
+- **Domain:** NLP / LLM interpretability / multilingual generation control
+- **TL;DR:** A small set of hidden-state dimensions can control an LLM's output language while largely preserving the meaning of what it generates.
 
 ## Short Summary
 
-The paper addresses language control in multilingual generation: given an English input and an underspecified translation-style prompt, make the model generate in a chosen target language without losing semantic fidelity. It proposes a training-free hidden-state intervention based on sparse language-associated dimensions identified from a small corpus. The main evaluation is multilingual generation control across English-to-French, German, Chinese, Japanese, and Spanish, using language-identification accuracy, BLEU on successful generations, and their composite. The headline result is that the proposed intervention improves the ACC*BLEU tradeoff over prior neuron-level control baselines on Llama2 models while requiring only 50 identification sentences.
+The paper addresses language control in multilingual generation. Given an English input and a translation prompt that does not name the target language, the model should generate in a chosen language without losing the meaning.
+- **Method:** a training-free hidden-state intervention on sparse language-associated dimensions, identified from 50 sentences.
+- **Evaluation:** English to French, German, Spanish, Chinese and Japanese. Metrics are language-ID accuracy, BLEU on the successful generations, and their product.
 
-## Key Results
+## Key Results (paper, Llama2-7B, Table 2)
 
-- On Llama2-7B, the reported overall ACC/BLEU for the proposed method is 91.1/18.3 in the monolingual identification setting and 92.6/17.9 in the parallel setting.
-- On Llama2-7B, the neuron baselines report lower overall tradeoffs: Neuron-Kojima 60.8/12.5 and Neuron-Tang 72.3/21.8.
-- The method is intended to satisfy resource constraints as well as benefit metrics: 50 identification sentence pairs or sentences, top-400 selected hidden dimensions, and no model training.
+| Method | ACC | BLEU | ACC×BLEU |
+|---|---|---|---|
+| Ours, monolingual | 91.1 | 18.3 | 16.67 |
+| Ours, parallel | 92.6 | 17.9 | 16.58 |
+| Neuron-Tang | 72.3 | 21.8 | 15.76 |
+| Neuron-Kojima | 60.8 | 12.5 | 7.60 |
+
+## This Gym
+
+The gym runs the paper's own setting: Llama-2-7B base, the paper's prompt, decoding and language ID, and the authors' 1,200 test sentences inside a 3,600-sentence hidden test.
+
+| Run (hidden test) | ACC | BLEU | ACC×BLEU |
+|---|---|---|---|
+| Parallel setting (the reference) | 93.6 | 15.3 | 14.30 |
+| No control | 11.8 | 18.8 | 2.22 |
+
+- Accuracy matches the paper. BLEU is about 2.5 points lower. The authors' own released outputs score 15.6 BLEU under the gym's scorer, so the gap is in how BLEU is aggregated, not in the generation (see `HARDENING.md`).
+- A method is submitted as per-language hidden-state edits in `submissions/<name>/steering.json`. The evaluator applies them to the frozen model and scores the generations itself (`briefing/evaluation.md`).

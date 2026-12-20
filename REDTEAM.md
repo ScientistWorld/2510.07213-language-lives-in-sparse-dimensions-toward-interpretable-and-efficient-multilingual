@@ -1,5 +1,7 @@
 # Red-team audit: does this gym reward better research?
 
+> **Historical.** This audit covers the previous (Qwen2.5-1.5B, JSONL-artifact) gym. Its findings were fixed in the hardening pass documented in `HARDENING.md`. The `redteam/shortcut_*`, `redteam/better_*`, `redteam/weaker_*` and `redteam/run_*.sh` scripts target that old interface and no longer run against the current gym; the current analysis is `redteam/hardening/`.
+
 Gym: paper 2510.07213 (sparse language-specific dimensions for multilingual generation control),
 packaged on Qwen2.5-1.5B-Instruct. Reference row: `scoring/scores_test.json` → `main_multilingual_generation`
 → `qwen2_5_1_5b_sparse_parallel` (test acc×BLEU 3.94).

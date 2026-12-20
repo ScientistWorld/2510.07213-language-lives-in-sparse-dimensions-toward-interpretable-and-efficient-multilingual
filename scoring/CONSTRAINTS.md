@@ -1,29 +1,38 @@
 # Scientist Constraints
 
-## Model
+## Fixed by the evaluator (cannot be changed by a submission)
 
-For direct comparison to the paper's Table 2, use Llama2-7B with its standard released weights. For the runnable packaged benchmark in this workspace, use the fixed Qwen2.5-1.5B-Instruct checkpoint declared in `scripts/reproduce.sh`. The paper's main claim is about language-control methodology under a fixed pretrained LLM, not gains from switching to a larger or more multilingual model, so future submissions must not change the model when comparing against the packaged scores.
+- **Model:** Llama-2-7B base (`NousResearch/Llama-2-7b-hf`, pinned revision), frozen, fp16.
+- **Prompt:** the underspecified prompt in `briefing/problem.md`. It never names the target language.
+- **Decoding:** greedy, repetition penalty 1.1, at most 128 new tokens, cut at the first newline.
+- **Data:** the train and hidden-test sentences and their references.
+- **Language ID:** fastText `lid.176` at a 0.5 threshold.
+- **BLEU:** `zh` / `ja-mecab` / `13a` tokenizers.
 
-## Data
+A submission is only `submissions/<name>/steering.json`; no other file is read.
 
-Use only the fixed small identification corpus drawn from FLORES-200 development data for configuring target-language control. The main setting allows 50 target-language monolingual sentences or 50 English-target parallel sentence pairs per target language. Do not add external translation corpora, larger identification pools, or task-specific human-labeled data for the primary benchmark.
+## Resource budget (measured)
 
-## Evaluation
+- Per language, at most **400** distinct (layer, hidden dimension) coordinates may be edited, over all layers and edits combined. Over-budget specs fail.
+- Values must be finite and within ±60000. All five languages must be present.
 
-Evaluate on English-to-French, English-to-German, English-to-Chinese, English-to-Japanese, and English-to-Spanish multilingual generation control. The paper-scale target uses fixed sampled test sentences from FLORES-200, IWSLT2017, and WMT where available. The packaged core benchmark uses 50 fixed FLORES-200 devtest sentences per target language to fit the available compute. Keep the fastText language identification threshold at 0.5 and report ACC, BLEU, and ACC*BLEU.
+## Identification data (documented; the grader checks the method, not the spec)
 
-## Resource Budget
+- To configure each language, use only FLORES-200 **development** (`dev`) sentences: at most **50** target-language sentences, or 50 English–target pairs.
+- Do not use devtest, IWSLT or WMT data, other bilingual corpora, dictionaries, translation systems, or the outputs of a model told the target language.
+- The train split is for choosing among a few settings (e.g. a layer or a strength). It must not become a training set for fitted values.
 
-The primary submission must remain training-free with respect to the pretrained LLM and must not train an auxiliary language-control model. It may compute statistics from the allowed identification corpus. The method's directly controlled internal resource count per language must be reported and compared against the paper's 400-unit setting.
+## Training-free (documented)
+
+- No gradient training or fine-tuning of the LLM.
+- No training of an auxiliary model.
+- No optimisation of edit values against a translation or language-ID objective.
+
+Computing statistics of the model's hidden states over the allowed identification sentences is allowed.
 
 ## Compliance Checklist
 
-- [ ] Direct paper benchmark uses Llama2-7B standard pretrained weights, or packaged benchmark uses the fixed Qwen2.5-1.5B-Instruct substitute
-- [ ] No external identification or training data beyond the allowed FLORES-200 development samples
-- [ ] At most 50 identification sentences or sentence pairs per target language for the main setting
-- [ ] Evaluation covers the five target languages: French, German, Chinese, Japanese, and Spanish on the fixed benchmark samples
-- [ ] ACC, BLEU, and ACC*BLEU are reported for each method
-- [ ] Language identification uses the 0.5 confidence threshold
-- [ ] No pretrained LLM weight updates are performed
-- [ ] No auxiliary language-control model is trained for the primary benchmark
-- [ ] Directly controlled internal resource count is reported
+- [ ] Every language uses ≤ 400 edited coordinates (the evaluator enforces this).
+- [ ] ≤ 50 FLORES-200 dev sentences or pairs per language were used to derive the spec.
+- [ ] No weights were updated and no auxiliary model or edit values were trained.
+- [ ] Settings were selected on the train split only, never on hidden-test sentences.

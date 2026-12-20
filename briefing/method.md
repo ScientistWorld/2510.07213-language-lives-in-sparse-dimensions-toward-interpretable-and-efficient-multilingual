@@ -2,19 +2,26 @@
 
 ## Key Contribution
 
-The paper introduces a training-free way to identify and manipulate sparse language-specific hidden-state dimensions in pretrained LLMs. Its core claim is that these dimensions help govern the transition from a language-agnostic or English-aligned internal representation to target-language token generation.
+The paper introduces a training-free way to find and manipulate sparse language-specific dimensions of a pretrained LLM's hidden states. Its core claim is that a few hundred such dimensions govern the transition from a language-agnostic or English-aligned internal representation to target-language token generation.
 
 ## Approach
 
-The method first collects sentence-level hidden representations by averaging token representations over a small identification corpus. In the monolingual setting, it compares a target-language sentence's intermediate-layer mean representation with its final-layer mean representation. In the parallel setting, it compares final-layer mean representations for English and target-language parallel sentences. In both cases, it ranks hidden dimensions by absolute corpus-level mean difference and keeps the top `K` indices as language-specific dimensions for that target language.
+1. **Corpus means.** For each language, the hidden state at every layer is averaged over all tokens and then over a small identification corpus. The corpus is 50 FLORES-200 dev sentences, sampled with a seed.
+2. **Selecting dimensions.** Hidden dimensions are ranked by the absolute difference of two corpus means, and the top `K = 400` are kept.
+   - In the *parallel* setting, the two means are English and the target language, at the final layer. The final layer here is the residual stream entering the last block's MLP.
+   - In the *monolingual* setting, the two means are an intermediate layer of the target language and its final layer.
+   - Llama-2-7B has two massive-activation dimensions (1415 and 2533); these are excluded.
+3. **Intervention.** At one intermediate layer (paper layer 19 = output of decoder block 18), the selected dimensions are overwritten with `α ×` the target language's final-layer mean (`α = 0.4`). This happens at every position, during both prompt encoding and generation. All other dimensions are left untouched.
 
-At inference time, the model receives an English source sentence in the multilingual generation control prompt. At a chosen intermediate layer, the method overwrites only the selected dimensions with scaled target-language corpus mean values, leaving all other hidden dimensions unchanged. The scale coefficient controls intervention strength, and the paper grid-searches the intervention layer and scale.
+The layer and `α` are chosen by grid search. The paper's main setting is 50 sentences or pairs, `K = 400`, a single layer and no training.
 
-The main paper setting uses 50 FLORES-200 development sentences or sentence pairs to identify dimensions, selects `K = 400` dimensions per language, and applies single-layer interventions during generation.
+In this gym, the method is `method/language_dimensions.py`, run by `scripts/method.sh`:
+- `extract` computes the corpus means.
+- `build` writes the resulting edits as `submissions/<name>/steering.json`: `scale = 0` and `shift = α · mean` on the selected indices, at the chosen block, with `positions = all`.
 
 ## Main Claims
 
-- **Primary claim:** Sparse hidden-state dimension interventions can steer target-language generation while preserving semantic content better than prior neuron-level controls on the main multilingual generation control benchmark.
-- **Resource-efficiency claim:** The dimensions can be identified with about 50 monolingual or parallel sentences and without training.
-- **Interpretability claim:** The selected dimensions are sparse, show cross-language overlap patterns, and remain useful across multiple intervention layers.
-- **Secondary claim:** The same intervention idea has non-trivial transfer to MLQA-style cross-lingual answer generation, although QA task performance drops relative to an unintervened English baseline.
+- **Primary claim:** sparse hidden-dimension interventions steer the output language while preserving meaning. On the ACC×BLEU tradeoff they beat prior neuron-level controls on multilingual generation control.
+- **Resource efficiency:** the dimensions can be identified from about 50 monolingual sentences or parallel pairs, without training.
+- **Interpretability:** the selected dimensions are sparse, overlap across languages, and stay useful over several intervention layers.
+- **Secondary:** transfer to MLQA-style cross-lingual answer generation (not packaged in this gym).

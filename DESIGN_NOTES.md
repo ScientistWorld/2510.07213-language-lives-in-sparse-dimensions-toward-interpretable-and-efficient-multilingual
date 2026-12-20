@@ -1,26 +1,21 @@
 # Train/Test Evaluation Design Notes
 
-## Checks
+The current design is described in `HARDENING.md` §0. In short:
 
-- Read `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side. The test script now invokes `eval/test/evaluate.py` and writes `scoring/scores_test.json`; the train script invokes `eval/train/evaluate.py` and writes `scoring/scores_train.json`.
-- Checked that both slice evaluators read submitted generation JSONL artifacts and do not import from `method/`, so future methods can be scored through the same artifact interface.
-- Checked for `scores_train.json` and `scores_test.json` stubs; none are present.
-- Ran `bash -n` on both train/test evaluation scripts.
-- Grepped for train/test cross-imports and paper-agreement metric names. No cross-imports or paper-fit scoring metrics were found.
+- `scripts/evaluate_train.sh` runs `eval/train/evaluate.py` and writes `scoring/scores_train.json`. `scripts/evaluate_test.sh` runs `eval/test/evaluate.py` and writes `scoring/scores_test.json`. Both take no required arguments and score every `submissions/<name>/steering.json`.
+- The two evaluators are independent files. They share no code with each other or with `method/`. They differ only in:
+  - the split's data file;
+  - the language-ID copy (`eval/test/assets/` vs `data/downloads/fasttext/`);
+  - checksum verification of the model weights, which only the test does.
+- Data:
+  - The hidden test (`eval/test/data/test_set.jsonl`, 3,600 rows) holds the paper's 1,200 released test sentences plus 2,400 more from FLORES-200 devtest, IWSLT2017 tst2010–2015 and WMT validation sets.
+  - Train (`eval/train/data/train_set.jsonl`, 1,200 rows) is disjoint, with the same per-language composition.
+  - Both are built once by `eval/test/build_sets.py`.
+- Each evaluator:
+  - generates itself;
+  - recomputes every metric;
+  - writes worst-value placeholders before it starts;
+  - gives any failed submission 0 on every scored metric.
+- `scripts/evaluate.sh` scores the train split into `scoring/scores.json`.
 
-## Changes
-
-- Removed the held-out evaluator's dependency on `scoring/scores_train.json`. The previous test evaluator used visible train scores to filter method keys, which made held-out execution depend on a visible artifact and could fail if the final test runner did not also run the train slice first.
-- Added artifact-only guardrail metrics to both `eval/train/evaluate.py` and `eval/test/evaluate.py`:
-  - `reference_token_f1`, a lexical adequacy check against the reference.
-  - `length_ratio_error`, a penalty for empty or padded generations.
-  - `source_copy_token_rate`, a penalty for copying the English source into the target output.
-- Updated `scoring/reference.json` so every nonzero metric has `higher_is_better`, `coefficient`, and `description`.
-- Added the new guardrail metric definitions to `scoring/reference.json` with modest coefficients so they triangulate the headline ACC/BLEU metrics without replacing them.
-
-## Runtime Concerns For The Runner
-
-- I did not run either evaluator in this file-only design pass. The next runner should confirm that the added guardrail keys appear in both `scores_train.json` and `scores_test.json`.
-- The train/test split is a deterministic stratified 50/50 split over 500 generation rows. That gives about 50 rows per target language per slice across the current two method rows, which is usable but still small enough that language-level metrics may be noisy.
-- `source_copy_token_rate` may penalize legitimate named entities and numbers shared with the source. Its coefficient is intentionally small; the runner should watch for it dominating only if output text is heavily copied.
-- The evaluators still rely on the submitted artifact including the same required JSONL fields: `experiment`, `method`, `model`, `target_lang`, `source`, `reference`, and `output`, plus optional constraint fields for the resource metrics.
+These notes replace the earlier ones written for the Qwen2.5 JSONL-artifact design, which no longer exists.

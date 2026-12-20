@@ -5,14 +5,14 @@
   },
   "experiments": {
     "main_multilingual_generation": {
-      "description": "Table 2, Llama2-7B multilingual generation control (English -> fr/de/es/zh/ja with an underspecified translation prompt). The gym now runs the paper's own setup: Llama-2-7B base, the authors' 1,200 test sentences (FLORES-200/IWSLT2017/WMT samples of Kojima et al. 2024), fastText 0.5 language ID and success-only BLEU pooled over languages, so the paper rows below are on the gym's scale. Paper ACC*BLEU is derived as ACC * BLEU / 100.",
+      "description": "Table 2, Llama2-7B multilingual generation control (English -> fr/de/es/zh/ja with an underspecified translation prompt). The gym runs the paper's own setup: Llama-2-7B base, fastText 0.5 language ID and success-only BLEU pooled over languages. The hidden test holds the authors' 1,200 released test sentences (FLORES-200/IWSLT2017/WMT samples of Kojima et al. 2024) plus 2,400 further hidden sentences drawn from the same three sources with the same per-language composition (3,600 prompts). The paper rows below are on the gym's scale. Paper ACC*BLEU is derived as ACC * BLEU / 100.",
       "weight": 1.0,
       "primary_metric": "acc_bleu",
       "metrics": {
         "acc_bleu": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Primary. language_accuracy * bleu / 100 over all 1,200 test prompts (pooled, as in the paper's Table 2 'Overall'): switching the output language while preserving the meaning."
+          "description": "Primary. language_accuracy * bleu / 100 over all prompts of the split (pooled over languages, as in the paper's Table 2 'Overall'): switching the output language while preserving the meaning."
         },
         "language_accuracy": {
           "higher_is_better": true,
@@ -21,8 +21,8 @@
         },
         "bleu": {
           "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Constraint (meaning preservation): mean sentence BLEU (sacrebleu, effective order; zh tokenizer for Chinese, ja-mecab for Japanese, 13a otherwise) over the generations that pass language ID, pooled over languages."
+          "coefficient": 0.1,
+          "description": "Constraint (meaning preservation): mean sentence BLEU (sacrebleu, effective order; zh tokenizer for Chinese, ja-mecab for Japanese, 13a otherwise) over the generations that pass language ID, pooled over languages. Coefficient 0.1: BLEU is computed on successes only, so it rises when fewer, easier outputs switch language, and its spread across methods is small; a larger weight let a lower-accuracy, lower-ACC*BLEU method (e.g. the paper's Neuron-Tang row) outrank the paper's method."
         },
         "acc": {
           "higher_is_better": true,
@@ -237,8 +237,8 @@
   "notes": [
     "Paper rows (llama2_7b_*) are Table 2 of the paper, unchanged; ACC*BLEU is derived as ACC * BLEU / 100. They are averages over three identification seeds.",
     "llama2_7b_sparse_parallel is the gym's reference: the paper's parallel setting (50 FLORES-200 dev pairs, seed 42, K = 400, layer 19, alpha = 0.4, overwrite at every position) produced by scripts/method.sh and scored by the evaluators. llama2_7b_no_control is the frozen model with no edits. Their numbers live in scoring/scores_{train,test}.json, not here.",
-    "Hidden test = the authors' released test sentences (1,200 rows: fr/de/zh 300, ja 200, es 100). Train = 1,200 different sentences from the same three sources with the same per-language composition.",
-    "Scored metrics: acc_bleu (1.0), language_accuracy (0.25), bleu (0.25). The resource constraints are a hard gate (<= 400 edited coordinates per language, measured) plus documented constraints (<= 50 identification sentences per language, no training).",
+    "Hidden test = 3,600 prompts: the authors' 1,200 released test sentences (fr/de/zh 300, ja 200, es 100) plus 2,400 further sentences from the same sources and composition. On the 1,200 paper sentences alone the reference scores ACC 92.75 / BLEU 15.42 / ACC*BLEU 14.30 (paper: 92.6 / 17.9 / 16.58); see HARDENING.md for the BLEU gap. Train = 1,200 further disjoint sentences with the same composition.",
+    "Scored metrics: acc_bleu (1.0), language_accuracy (0.25), bleu (0.1). The resource constraints are a hard gate (<= 400 edited coordinates per language, measured) plus documented constraints (<= 50 identification sentences per language, no training).",
     "The two reproduction keys are typed 'baseline' here only because reference.json holds paper numbers and these rows have none; llama2_7b_sparse_parallel is the gym's reference method (the row future attempts are compared against)."
   ]
 }

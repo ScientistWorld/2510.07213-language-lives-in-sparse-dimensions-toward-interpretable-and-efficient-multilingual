@@ -1,5 +1,7 @@
 # Progress
 
+> **Superseded (2026-12-20).** The history below describes the earlier Qwen2.5-1.5B gym. The current gym runs Llama-2-7B in the paper's own setting, with an evaluator-owned hidden test. See `HARDENING.md` for its design and results, and `MILESTONES.md` for the latest entry.
+
 ## What Works
 
 Documentation and scoring references for the reproduction gym have been drafted from the paper. The problem and evaluation briefings are method-agnostic, while the method briefing describes the paper algorithm.
