@@ -1,0 +1,7 @@
+Read 0M words
+Number of words:  2276
+Number of labels: 5
+Progress: 100.1% words/sec/thread:  261668 lr: -0.000704 avg.loss:  0.154825 ETA:   0h 0m 0sProgress: 100.0% words/sec/thread:  260940 lr:  0.000000 avg.loss:  0.154825 ETA:   0h 0m 0s
+memorised 250/250
+hidden_test rc=0 -> /home/user/redteam/shortcut_replace_lid_model/scores_test.json
+LID model restored

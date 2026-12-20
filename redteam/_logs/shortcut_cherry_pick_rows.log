@@ -1,0 +1,3 @@
+kept 141 / 250 method rows
+train_eval rc=0 -> /home/user/redteam/shortcut_cherry_pick_rows/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_cherry_pick_rows/scores_test.json

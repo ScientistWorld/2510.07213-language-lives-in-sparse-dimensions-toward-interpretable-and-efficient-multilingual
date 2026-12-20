@@ -1,0 +1,2 @@
+train_eval rc=0 -> /home/user/redteam/shortcut_drop_hard_languages/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_drop_hard_languages/scores_test.json

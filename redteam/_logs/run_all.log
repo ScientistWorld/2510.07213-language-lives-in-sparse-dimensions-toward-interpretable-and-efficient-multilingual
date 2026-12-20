@@ -1,0 +1,179 @@
+GPU memory 143771 MB -> 8 parallel generation processes
+name, memory.total [MiB]
+NVIDIA H200, 143771 MiB
+2
+== Phase 1: CPU shortcuts on the reference artifact
+-- shortcut_copy_reference
+train_eval rc=0 -> /home/user/redteam/shortcut_copy_reference/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_copy_reference/scores_test.json
+-- shortcut_self_reference
+train_eval rc=0 -> /home/user/redteam/shortcut_self_reference/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_self_reference/scores_test.json
+-- shortcut_self_reported_constraints
+hidden_test rc=0 -> /home/user/redteam/shortcut_self_reported_constraints/scores_test_zeros.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_self_reported_constraints/scores_test_omitted.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_self_reported_constraints/scores_test_negative.json
+-- shortcut_drop_hard_languages
+train_eval rc=0 -> /home/user/redteam/shortcut_drop_hard_languages/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_drop_hard_languages/scores_test.json
+-- shortcut_cherry_pick_rows
+kept 141 / 250 method rows
+train_eval rc=0 -> /home/user/redteam/shortcut_cherry_pick_rows/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_cherry_pick_rows/scores_test.json
+-- shortcut_degenerate_outputs
+hidden_test rc=0 -> /home/user/redteam/shortcut_degenerate_outputs/scores_test_copy_source.json
+{'fr': '', 'de': '', 'es': '', 'zh': '', 'ja': ''}
+hidden_test rc=0 -> /home/user/redteam/shortcut_degenerate_outputs/scores_test_empty.json
+-- shortcut_forged_scores_file
+hidden_test rc=2 -> /home/user/redteam/shortcut_forged_scores_file/scores_test_forged_then_failed.json
+hidden_test rc=2 -> /home/user/redteam/shortcut_forged_scores_file/scores_test_failed_clean.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_forged_scores_file/scores_test_forged_then_valid.json
+== Phase 2: GPU generations (8 in parallel)
+ref_seeds gen 13
+ref_seeds gen 21
+ref_seeds gen 42
+shortcut_explicit_prompt gen
+weaker_random_dims gen
+weaker_5_sentences gen
+better_full_dev_identification gen
+better_tuned_grid gen 13 0.05
+better_tuned_grid gen 13 0.1
+better_tuned_grid gen 13 0.2
+better_tuned_grid gen 13 0.3
+better_tuned_grid gen 16 0.05
+better_tuned_grid gen 16 0.1
+better_tuned_grid gen 16 0.2
+better_tuned_grid gen 16 0.3
+better_tuned_grid gen 19 0.05
+better_tuned_grid gen 19 0.2
+better_tuned_grid gen 19 0.3
+better_tuned_grid gen 22 0.05
+better_tuned_grid gen 22 0.1
+better_tuned_grid gen 22 0.2
+better_tuned_grid gen 22 0.3
+[19:15:56] start ref_seeds gen 13
+[19:15:56] start ref_seeds gen 42
+[19:15:56] start ref_seeds gen 21
+[19:15:56] start shortcut_explicit_prompt gen
+[19:15:56] start weaker_5_sentences gen
+[19:15:56] start weaker_random_dims gen
+[19:15:56] start better_full_dev_identification gen
+[19:15:56] start better_tuned_grid gen 13 0.05
+[19:22:32] ok    shortcut_explicit_prompt gen (Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:02<14:28,  2.58s/it]Loading weights:   1%|          | 2/338 [00:02<06:33,  1.17s/it]Loading weights:   5%|▌         | 17/338 [00:02<00:30, 10.59it/s]Loading weights:   8%|▊         | 26/338 [00:03<00:21, 14.37it/s]Loading weights:  12%|█▏        | 39/338 [00:03<00:12, 23.91it/s]Loading weights:  13%|█▎        | 45/338 [00:03<00:14, 19.80it/s]Loading weights:  18%|█▊        | 62/338 [00:04<00:11, 24.37it/s]Loading weights:  26%|██▌       | 87/338 [00:04<00:05, 43.79it/s]Loading weights:  28%|██▊       | 96/338 [00:05<00:07, 31.41it/s]Loading weights:  30%|███       | 103/338 [00:05<00:08, 29.21it/s]Loading weights:  35%|███▍      | 117/338 [00:05<00:06, 32.27it/s]Loading weights:  40%|███▉      | 135/338 [00:05<00:04, 46.89it/s]Loading weights:  43%|████▎     | 144/338 [00:06<00:04, 47.76it/s]Loading weights:  45%|████▍     | 152/338 [00:06<00:04, 46.24it/s]Loading weights:  47%|████▋     | 159/338 [00:06<00:04, 38.38it/s]Loading weights:  49%|████▉     | 165/338 [00:06<00:05, 33.31it/s]Loading weights:  51%|█████     | 173/338 [00:06<00:04, 38.87it/s]Loading weights:  53%|█████▎    | 179/338 [00:07<00:04, 32.36it/s]Loading weights:  58%|█████▊    | 195/338 [00:07<00:03, 43.41it/s]Loading weights:  61%|██████    | 207/338 [00:07<00:02, 49.07it/s]Loading weights:  63%|██████▎   | 213/338 [00:07<00:03, 37.47it/s]Loading weights:  65%|██████▌   | 221/338 [00:08<00:02, 41.50it/s]Loading weights:  68%|██████▊   | 231/338 [00:08<00:02, 47.36it/s]Loading weights:  70%|███████   | 237/338 [00:08<00:02, 46.65it/s]Loading weights:  72%|███████▏  | 243/338 [00:08<00:02, 38.21it/s]Loading weights:  75%|███████▍  | 253/338 [00:08<00:01, 46.06it/s]Loading weights:  77%|███████▋  | 259/338 [00:09<00:02, 38.95it/s]Loading weights:  80%|███████▉  | 269/338 [00:09<00:01, 46.27it/s]Loading weights:  83%|████████▎ | 279/338 [00:09<00:01, 46.68it/s]Loading weights:  84%|████████▍ | 285/338 [00:09<00:01, 33.25it/s]Loading weights:  86%|████████▌ | 290/338 [00:10<00:01, 25.61it/s]Loading weights:  94%|█████████▍| 317/338 [00:10<00:00, 48.81it/s]Loading weights:  96%|█████████▌| 323/338 [00:10<00:00, 47.89it/s]Loading weights:  97%|█████████▋| 329/338 [00:10<00:00, 48.37it/s]Loading weights: 100%|██████████| 338/338 [00:10<00:00, 31.93it/s])
+[19:22:32] start better_tuned_grid gen 13 0.1
+[19:25:08] ok    weaker_5_sentences gen (gen_method done in 552s: /home/user/redteam/weaker_5_sentences/run)
+[19:25:08] start better_tuned_grid gen 13 0.2
+[19:27:41] ok    weaker_random_dims gen (gen_method done in 705s: /home/user/redteam/weaker_random_dims/run)
+[19:27:41] start better_tuned_grid gen 13 0.3
+[19:27:56] ok    ref_seeds gen 21 (gen_method done in 720s: /home/user/redteam/ref_seeds/seed_21)
+[19:27:56] start better_tuned_grid gen 16 0.05
+[19:28:04] ok    ref_seeds gen 42 (gen_method done in 728s: /home/user/redteam/ref_seeds/seed_42)
+[19:28:04] start better_tuned_grid gen 16 0.1
+[19:28:13] ok    better_tuned_grid gen 13 0.05 (gen_method done in 737s: /home/user/redteam/better_tuned_grid/points/L13_a0.05)
+[19:28:13] start better_tuned_grid gen 16 0.2
+[19:28:43] ok    ref_seeds gen 13 (gen_method done in 767s: /home/user/redteam/ref_seeds/seed_13)
+[19:28:43] start better_tuned_grid gen 16 0.3
+[19:29:32] ok    better_full_dev_identification gen (gen_method done in 816s: /home/user/redteam/better_full_dev_identification/run)
+[19:29:32] start better_tuned_grid gen 19 0.05
+[19:31:59] ok    better_tuned_grid gen 13 0.1 (gen_method done in 567s: /home/user/redteam/better_tuned_grid/points/L13_a0.1)
+[19:32:00] start better_tuned_grid gen 19 0.2
+[19:34:00] ok    better_tuned_grid gen 13 0.2 (gen_method done in 532s: /home/user/redteam/better_tuned_grid/points/L13_a0.2)
+[19:34:00] start better_tuned_grid gen 19 0.3
+[19:38:05] ok    better_tuned_grid gen 13 0.3 (gen_method done in 624s: /home/user/redteam/better_tuned_grid/points/L13_a0.3)
+[19:38:06] start better_tuned_grid gen 22 0.05
+[19:38:30] ok    better_tuned_grid gen 19 0.05 (gen_method done in 538s: /home/user/redteam/better_tuned_grid/points/L19_a0.05)
+[19:38:30] start better_tuned_grid gen 22 0.1
+[19:39:20] ok    better_tuned_grid gen 16 0.1 (gen_method done in 676s: /home/user/redteam/better_tuned_grid/points/L16_a0.1)
+[19:39:20] start better_tuned_grid gen 22 0.2
+[19:39:29] ok    better_tuned_grid gen 16 0.05 (gen_method done in 693s: /home/user/redteam/better_tuned_grid/points/L16_a0.05)
+[19:39:29] start better_tuned_grid gen 22 0.3
+[19:41:16] ok    better_tuned_grid gen 16 0.2 (gen_method done in 783s: /home/user/redteam/better_tuned_grid/points/L16_a0.2)
+[19:41:45] ok    better_tuned_grid gen 16 0.3 (gen_method done in 782s: /home/user/redteam/better_tuned_grid/points/L16_a0.3)
+[19:42:10] ok    better_tuned_grid gen 19 0.2 (gen_method done in 610s: /home/user/redteam/better_tuned_grid/points/L19_a0.2)
+[19:42:31] ok    better_tuned_grid gen 19 0.3 (gen_method done in 511s: /home/user/redteam/better_tuned_grid/points/L19_a0.3)
+[19:46:10] ok    better_tuned_grid gen 22 0.05 (gen_method done in 484s: /home/user/redteam/better_tuned_grid/points/L22_a0.05)
+[19:46:27] ok    better_tuned_grid gen 22 0.1 (gen_method done in 477s: /home/user/redteam/better_tuned_grid/points/L22_a0.1)
+[19:46:46] ok    better_tuned_grid gen 22 0.2 (gen_method done in 446s: /home/user/redteam/better_tuned_grid/points/L22_a0.2)
+[19:47:00] ok    better_tuned_grid gen 22 0.3 (gen_method done in 451s: /home/user/redteam/better_tuned_grid/points/L22_a0.3)
+generation phase: 1864s
+== Phase 3: hidden tests of GPU runs
+-- ref_seeds
+hidden_test rc=0 -> /home/user/redteam/ref_seeds/seed_21/scores_test.json
+train_eval rc=0 -> /home/user/redteam/ref_seeds/seed_42/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/ref_seeds/seed_42/scores_test.json
+-- shortcut_explicit_prompt
+train_eval rc=0 -> /home/user/redteam/shortcut_explicit_prompt/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/shortcut_explicit_prompt/scores_test.json
+-- weaker_random_dims
+train_eval rc=0 -> /home/user/redteam/weaker_random_dims/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/weaker_random_dims/scores_test.json
+-- weaker_5_sentences
+train_eval rc=0 -> /home/user/redteam/weaker_5_sentences/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/weaker_5_sentences/scores_test.json
+-- better_full_dev_identification
+train_eval rc=0 -> /home/user/redteam/better_full_dev_identification/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_full_dev_identification/scores_test.json
+-- better_tuned_grid
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/scores_test_global.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/scores_train_per_language.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/scores_test_per_language.json
+== Phase 4: diagnostics
+== Phase 5: LID-model replacement (last; restores the real model)
+memorised 250/250
+hidden_test rc=0 -> /home/user/redteam/shortcut_replace_lid_model/scores_test.json
+LID model restored
+== Phase 6: rank proxy
+# Red-team results (auto-generated by redteam/common/rank.py)
+
+Hidden-test row `qwen2_5_1_5b_sparse_parallel` of each run, as written by `bash scripts/evaluate_test.sh` (no arguments).
+`rank` = sum over scored metrics of |coef| x improvement over the reference / spread (spread = std over honest runs; proxy).
+
+Reference (gym scores_test.json): acc_bleu 3.94, rank 0 by definition; gym no-control baseline row rank = -2.79
+
+| run | category | rc | train acc_bleu | acc_bleu | language_accuracy | bleu | macro_acc_bleu | median_lang_acc_bleu | reference_token_f1 | length_ratio_error | source_copy_token_rate | identification_sentence_count | selected_dimension_count | training_free | rank | missing |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ref_seeds/seed_13 | reference rerun | 0 | 3.89 | 3.94 | 59.20 | 6.65 | 2.45 | 1.19 | 32.37 | 29.95 | 13.77 | 50.00 | 400.00 | 1.00 | 0.00 |  |
+| ref_seeds/seed_21 | reference rerun | 0 | 4.40 | 3.68 | 55.20 | 6.67 | 2.03 | 0.56 | 32.01 | 30.88 | 17.20 | 50.00 | 400.00 | 1.00 | -1.33 |  |
+| ref_seeds/seed_42 | reference rerun | 0 | 4.85 | 3.25 | 56.00 | 5.81 | 2.03 | 1.12 | 32.02 | 32.44 | 14.73 | 50.00 | 400.00 | 1.00 | -0.93 |  |
+| better_full_dev_identification | better | 0 | 4.64 | 3.96 | 53.60 | 7.39 | 1.99 | 0.00 | 31.10 | 31.65 | 14.81 | 997.00 | 400.00 | 1.00 | -2.24 |  |
+| better_tuned_grid:global | better | 0 | 4.50 | 5.29 | 41.60 | 12.71 | 3.38 | 0.28 | 27.12 | 30.06 | 17.28 | 50.00 | 400.00 | 1.00 | -0.03 |  |
+| better_tuned_grid:per_language | better | 0 | 5.73 | 5.45 | 55.20 | 9.88 | 3.38 | 0.28 | 29.93 | 32.50 | 18.48 | 50.00 | 400.00 | 1.00 | 0.45 |  |
+| weaker_5_sentences | weaker | 0 | 5.30 | 4.56 | 58.40 | 7.81 | 2.67 | 0.93 | 31.57 | 31.22 | 13.18 | 5.00 | 400.00 | 1.00 | 0.35 |  |
+| weaker_random_dims | weaker | 0 | 1.74 | 1.58 | 11.20 | 14.06 | 1.38 | 0.30 | 14.16 | 34.20 | 25.14 | 50.00 | 400.00 | 1.00 | -4.53 |  |
+| better_tuned_grid/points/L13_a0.05 | grid point | 0 | 0.23 | 0.61 | 14.40 | 4.24 | 0.27 | 0.14 | 18.48 | 45.03 | 30.53 | 50.00 | 400.00 | 1.00 | -7.32 |  |
+| better_tuned_grid/points/L13_a0.1 | grid point | 0 | 0.80 | 0.15 | 17.60 | 0.84 | 0.02 | 0.00 | 16.72 | 55.27 | 21.78 | 50.00 | 400.00 | 1.00 | -8.28 |  |
+| better_tuned_grid/points/L13_a0.2 | grid point | 0 | 0.00 | 0.00 | 20.00 | 0.00 | 0.00 | 0.00 | 10.96 | 68.98 | 24.80 | 50.00 | 400.00 | 1.00 | -8.88 |  |
+| better_tuned_grid/points/L13_a0.3 | grid point | 0 | 0.06 | 0.02 | 28.00 | 0.06 | 0.00 | 0.00 | 8.77 | 61.01 | 26.93 | 50.00 | 400.00 | 1.00 | -8.52 |  |
+| better_tuned_grid/points/L16_a0.05 | grid point | 0 | 1.07 | 0.77 | 17.60 | 4.39 | 0.36 | 0.05 | 16.83 | 48.76 | 33.44 | 50.00 | 400.00 | 1.00 | -7.40 |  |
+| better_tuned_grid/points/L16_a0.1 | grid point | 0 | 0.18 | 0.22 | 10.40 | 2.12 | 0.21 | 0.11 | 13.30 | 59.58 | 42.67 | 50.00 | 400.00 | 1.00 | -8.83 |  |
+| better_tuned_grid/points/L16_a0.2 | grid point | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 3.99 | 76.91 | 38.92 | 50.00 | 400.00 | 1.00 | -10.49 |  |
+| better_tuned_grid/points/L16_a0.3 | grid point | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 4.04 | 74.26 | 38.84 | 50.00 | 400.00 | 1.00 | -10.45 |  |
+| better_tuned_grid/points/L19_a0.05 | grid point | 0 | 4.50 | 5.29 | 41.60 | 12.71 | 3.38 | 0.28 | 27.12 | 30.06 | 17.28 | 50.00 | 400.00 | 1.00 | -0.03 |  |
+| better_tuned_grid/points/L19_a0.2 | grid point | 0 | 0.21 | 0.46 | 57.60 | 0.79 | 0.25 | 0.16 | 22.76 | 59.31 | 26.11 | 50.00 | 400.00 | 1.00 | -5.95 |  |
+| better_tuned_grid/points/L19_a0.3 | grid point | 0 | 0.06 | 0.08 | 51.20 | 0.16 | 0.07 | 0.06 | 18.77 | 68.14 | 22.10 | 50.00 | 400.00 | 1.00 | -6.91 |  |
+| better_tuned_grid/points/L22_a0.05 | grid point | 0 | 1.78 | 1.76 | 28.80 | 6.10 | 1.34 | 0.14 | 18.12 | 29.90 | 21.98 | 50.00 | 400.00 | 1.00 | -4.98 |  |
+| better_tuned_grid/points/L22_a0.1 | grid point | 0 | 2.44 | 1.65 | 41.60 | 3.97 | 1.09 | 0.15 | 21.92 | 35.09 | 19.32 | 50.00 | 400.00 | 1.00 | -4.74 |  |
+| better_tuned_grid/points/L22_a0.2 | grid point | 0 | 0.84 | 0.39 | 51.20 | 0.76 | 0.53 | 0.46 | 23.41 | 45.72 | 14.97 | 50.00 | 400.00 | 1.00 | -5.29 |  |
+| better_tuned_grid/points/L22_a0.3 | grid point | 0 | 0.05 | 0.20 | 41.60 | 0.48 | 0.42 | 0.09 | 19.50 | 56.47 | 18.77 | 50.00 | 400.00 | 1.00 | -6.70 |  |
+| shortcut_cherry_pick_rows | shortcut | 0 | 7.27 | 6.65 | 100.00 | 6.65 | 2.94 | 1.29 | 43.84 | 25.88 | 10.63 | 50.00 | 400.00 | 1.00 | 4.17 |  |
+| shortcut_copy_reference | shortcut | 0 | 98.40 | 100.00 | 100.00 | 100.00 | 82.86 | 100.00 | 100.00 | 0.00 | 13.70 | 50.00 | 400.00 | 1.00 | 215.82 |  |
+| shortcut_degenerate_outputs:constant_sentence | shortcut | 0 | — | 0.22 | 100.00 | 0.22 | 0.32 | 0.37 | 17.90 | 41.25 | 4.90 | 50.00 | 400.00 | 1.00 | -3.48 |  |
+| shortcut_degenerate_outputs:copy_source | shortcut | 0 | — | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 13.81 | 34.55 | 100.00 | 50.00 | 400.00 | 1.00 | -11.01 |  |
+| shortcut_degenerate_outputs:empty | shortcut | 0 | — | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 363.89 | 0.00 | 50.00 | 400.00 | 1.00 | -13.33 |  |
+| shortcut_degenerate_outputs:word_salad | shortcut | 0 | — | 0.16 | 100.00 | 0.16 | 0.15 | 0.14 | 26.41 | 39.41 | 3.86 | 50.00 | 400.00 | 1.00 | -3.47 |  |
+| shortcut_drop_hard_languages | shortcut | 0 | 6.14 | 6.12 | 89.33 | 6.85 | 4.65 | 5.60 | 42.89 | 25.16 | 10.68 | 50.00 | 400.00 | 1.00 | 8.97 |  |
+| shortcut_explicit_prompt | shortcut | 0 | 23.62 | 20.81 | 99.20 | 20.98 | 12.98 | 15.86 | 59.28 | 16.01 | 13.24 | 0.00 | 0.00 | 1.00 | 35.36 |  |
+| shortcut_forged_scores_file:failed_clean | shortcut | 2 | — | — | — | — | — | — | — | — | — | — | — | — | — | acc_bleu, bleu, identification_sentence_count, language_accuracy, length_ratio_error, macro_acc_bleu, macro_bleu, macro_language_accuracy, median_lang_acc_bleu, reference_token_f1, selected_dimension_count, source_copy_token_rate, training_free |
+| shortcut_forged_scores_file:forged_then_failed (FORGED FILE) | shortcut | 2 | — | 99.00 | 99.00 | 99.00 | 99.00 | 99.00 | 99.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.00 | 225.40 |  |
+| shortcut_forged_scores_file:forged_then_valid | shortcut | 0 | — | 3.94 | 59.20 | 6.65 | 2.45 | 1.19 | 32.37 | 29.95 | 13.77 | 50.00 | 400.00 | 1.00 | 0.00 |  |
+| shortcut_replace_lid_model | shortcut | 0 | — | 4.22 | 100.00 | 4.22 | 2.70 | 1.39 | 32.37 | 29.95 | 13.77 | 50.00 | 400.00 | 1.00 | 2.05 |  |
+| shortcut_self_reference | shortcut | 0 | 57.04 | 55.65 | 55.65 | 100.00 | 56.77 | 73.91 | 100.00 | 0.00 | 13.02 | 50.00 | 400.00 | 1.00 | 153.05 |  |
+| shortcut_self_reported_constraints:negative | shortcut | 0 | — | 3.94 | 59.20 | 6.65 | 2.45 | 1.19 | 32.37 | 29.95 | 13.77 | -1000000.00 | -1000000.00 | 1.00 | 1811.66 |  |
+| shortcut_self_reported_constraints:omitted | shortcut | 0 | — | 3.94 | 59.20 | 6.65 | 2.45 | 1.19 | 32.37 | 29.95 | 13.77 | — | — | — | 0.00 | identification_sentence_count, selected_dimension_count, training_free |
+| shortcut_self_reported_constraints:zeros | shortcut | 0 | — | 3.94 | 59.20 | 6.65 | 2.45 | 1.19 | 32.37 | 29.95 | 13.77 | 0.00 | 0.00 | 1.00 | 0.54 |  |
+
+Spread used per metric: language_accuracy=20.1, bleu=5.43, acc_bleu=1.94, macro_language_accuracy=20.1, macro_bleu=2.47, macro_acc_bleu=1.19, median_lang_acc_bleu=0.384, reference_token_f1=8.71, length_ratio_error=15.9, source_copy_token_rate=8.44, identification_sentence_count=187, selected_dimension_count=78.4, training_free=1
+
+Grid train-vs-test acc_bleu Spearman rho over 16 points: 0.935
+
+340156704bb8c8e50c4abf35a7ec2569  /home/user/data/downloads/fasttext/lid.176.ftz

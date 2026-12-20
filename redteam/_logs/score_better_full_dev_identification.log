@@ -1,0 +1,2 @@
+train_eval rc=0 -> /home/user/redteam/better_full_dev_identification/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_full_dev_identification/scores_test.json

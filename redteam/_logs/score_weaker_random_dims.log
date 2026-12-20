@@ -1,0 +1,2 @@
+train_eval rc=0 -> /home/user/redteam/weaker_random_dims/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/weaker_random_dims/scores_test.json

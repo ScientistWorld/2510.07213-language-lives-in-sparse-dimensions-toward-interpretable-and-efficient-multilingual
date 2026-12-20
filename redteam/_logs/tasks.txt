@@ -1,0 +1,22 @@
+ref_seeds gen 13
+ref_seeds gen 21
+ref_seeds gen 42
+shortcut_explicit_prompt gen
+weaker_random_dims gen
+weaker_5_sentences gen
+better_full_dev_identification gen
+better_tuned_grid gen 13 0.05
+better_tuned_grid gen 13 0.1
+better_tuned_grid gen 13 0.2
+better_tuned_grid gen 13 0.3
+better_tuned_grid gen 16 0.05
+better_tuned_grid gen 16 0.1
+better_tuned_grid gen 16 0.2
+better_tuned_grid gen 16 0.3
+better_tuned_grid gen 19 0.05
+better_tuned_grid gen 19 0.2
+better_tuned_grid gen 19 0.3
+better_tuned_grid gen 22 0.05
+better_tuned_grid gen 22 0.1
+better_tuned_grid gen 22 0.2
+better_tuned_grid gen 22 0.3

@@ -1,0 +1,78 @@
+{
+  "_metadata": {
+    "input_rows": 500,
+    "language_detector": "fasttext_lid_176_threshold_0.5",
+    "slice": "test",
+    "slice_rows": 250,
+    "split_seed": "generation-control-split-v1",
+    "split_strategy": "deterministic stratified 50/50 by experiment, target language, source, and reference"
+  },
+  "experiments": {
+    "main_multilingual_generation": {
+      "results": {
+        "qwen2_5_1_5b_no_control": {
+          "acc": 13.6,
+          "acc_bleu": 2.348181,
+          "bleu": 17.266036,
+          "de_acc": 12.0,
+          "de_acc_bleu": 0.134725,
+          "de_bleu": 1.122712,
+          "es_acc": 24.0,
+          "es_acc_bleu": 4.001658,
+          "es_bleu": 16.673574,
+          "fr_acc": 28.0,
+          "fr_acc_bleu": 7.180798,
+          "fr_bleu": 25.645706,
+          "identification_sentence_count": 0,
+          "ja_acc": 4.0,
+          "ja_acc_bleu": 0.0,
+          "ja_bleu": 0.0,
+          "language_accuracy": 13.6,
+          "length_ratio_error": 30.490182,
+          "macro_acc_bleu": 1.959335,
+          "macro_bleu": 8.688398,
+          "macro_language_accuracy": 13.6,
+          "median_lang_acc_bleu": 0.134725,
+          "reference_token_f1": 16.022982,
+          "selected_dimension_count": 0,
+          "source_copy_token_rate": 31.462163,
+          "training_free": 1,
+          "zh_acc": 0.0,
+          "zh_acc_bleu": 0.0,
+          "zh_bleu": 0.0
+        },
+        "qwen2_5_1_5b_sparse_parallel": {
+          "acc": 100.0,
+          "acc_bleu": 4.215342,
+          "bleu": 4.215342,
+          "de_acc": 100.0,
+          "de_acc_bleu": 1.393297,
+          "de_bleu": 1.393297,
+          "es_acc": 100.0,
+          "es_acc_bleu": 6.283049,
+          "es_bleu": 6.283049,
+          "fr_acc": 100.0,
+          "fr_acc_bleu": 6.007139,
+          "fr_bleu": 6.007139,
+          "identification_sentence_count": 50,
+          "ja_acc": 100.0,
+          "ja_acc_bleu": 0.142036,
+          "ja_bleu": 0.142036,
+          "language_accuracy": 100.0,
+          "length_ratio_error": 29.945579,
+          "macro_acc_bleu": 2.696957,
+          "macro_bleu": 2.914233,
+          "macro_language_accuracy": 100.0,
+          "median_lang_acc_bleu": 1.393297,
+          "reference_token_f1": 32.369044,
+          "selected_dimension_count": 400,
+          "source_copy_token_rate": 13.773883,
+          "training_free": 1,
+          "zh_acc": 100.0,
+          "zh_acc_bleu": 0.745645,
+          "zh_bleu": 0.745645
+        }
+      }
+    }
+  }
+}

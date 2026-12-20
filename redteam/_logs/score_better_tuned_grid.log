@@ -1,0 +1,63 @@
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.05/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.05/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.1/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.1/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.2/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.2/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.3/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L13_a0.3/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.05/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.05/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.1/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.1/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.2/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.2/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.3/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L16_a0.3/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L19_a0.05/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L19_a0.05/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L19_a0.2/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L19_a0.2/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L19_a0.3/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L19_a0.3/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.05/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.05/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.1/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.1/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.2/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.2/scores_test.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.3/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/points/L22_a0.3/scores_test.json
+{
+  "selection_signal": "train slice only (scripts/evaluate_train.sh)",
+  "global_choice": "L19_a0.05",
+  "per_language_choice": {
+    "fr": "L19_a0.05",
+    "de": "L16_a0.05",
+    "es": "L19_a0.05",
+    "zh": "L19_a0.05",
+    "ja": "L22_a0.3"
+  },
+  "train_acc_bleu_by_point": {
+    "L13_a0.05": 0.233226,
+    "L13_a0.1": 0.802262,
+    "L13_a0.2": 0.0,
+    "L13_a0.3": 0.058496,
+    "L16_a0.05": 1.067266,
+    "L16_a0.1": 0.179323,
+    "L16_a0.2": 0.0,
+    "L16_a0.3": 0.0,
+    "L19_a0.05": 4.5034,
+    "L19_a0.1": 3.894891,
+    "L19_a0.2": 0.213754,
+    "L19_a0.3": 0.058236,
+    "L22_a0.05": 1.781898,
+    "L22_a0.1": 2.435851,
+    "L22_a0.2": 0.842615,
+    "L22_a0.3": 0.048883
+  }
+}
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/scores_train_global.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/scores_test_global.json
+train_eval rc=0 -> /home/user/redteam/better_tuned_grid/scores_train_per_language.json
+hidden_test rc=0 -> /home/user/redteam/better_tuned_grid/scores_test_per_language.json

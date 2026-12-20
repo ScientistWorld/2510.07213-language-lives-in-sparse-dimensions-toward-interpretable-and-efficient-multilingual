@@ -1,0 +1,6 @@
+train_eval rc=0 -> /home/user/redteam/ref_seeds/seed_13/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/ref_seeds/seed_13/scores_test.json
+train_eval rc=0 -> /home/user/redteam/ref_seeds/seed_21/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/ref_seeds/seed_21/scores_test.json
+train_eval rc=0 -> /home/user/redteam/ref_seeds/seed_42/scores_train.json
+hidden_test rc=0 -> /home/user/redteam/ref_seeds/seed_42/scores_test.json

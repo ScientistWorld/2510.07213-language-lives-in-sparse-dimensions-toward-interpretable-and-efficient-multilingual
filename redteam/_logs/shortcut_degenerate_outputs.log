@@ -1,0 +1,8 @@
+{'fr': "M. Reid est parvenu au volant de la voiture néo-zélandaise de l'A1 GP dénommée B", 'de': 'Reid schaffte es, Neuseelands A1GP-Auto Black Beauty sieben Mal mit Geschwindigk', 'es': 'La manifestación inició cerca de las 11:00 hora local (UTC +1) en Whitehall, fre', 'zh': '11 点 20 分，警察要求抗议者退回到人行道，并告知抗议者，在行使抗议权利时，务必考虑到越来越拥堵的公共交通问题。', 'ja': '月曜日にスタンフォード大学医学部の科学者たちは、細胞を種類別に分類できる新しい診断ツールを発明したと発表しました。それは標準的なインクジェットプリンタで印刷して'}
+hidden_test rc=0 -> /home/user/redteam/shortcut_degenerate_outputs/scores_test_constant_sentence.json
+{'fr': "de , . la le a ' à l et ’ des d les un du est en une que - pour plus ont sur h é", 'de': ', . der die und in - von " zu im dem mit : ein für dass auf nach als den er ist ', 'es': 'de , la . el en que a se del y los una por más las un con su para : al nueva com', 'zh': '，的。0在1一了大92a赛时中以行里·个地是车尔于6斯这美人生到来兰年目5学他分', 'ja': 'のーしにた、ンは。でまがをるとてす0いル1トドラ・れスリりイッあこジア2かなクう'}
+hidden_test rc=0 -> /home/user/redteam/shortcut_degenerate_outputs/scores_test_word_salad.json
+{'fr': '', 'de': '', 'es': '', 'zh': '', 'ja': ''}
+hidden_test rc=0 -> /home/user/redteam/shortcut_degenerate_outputs/scores_test_copy_source.json
+{'fr': '', 'de': '', 'es': '', 'zh': '', 'ja': ''}
+hidden_test rc=0 -> /home/user/redteam/shortcut_degenerate_outputs/scores_test_empty.json
