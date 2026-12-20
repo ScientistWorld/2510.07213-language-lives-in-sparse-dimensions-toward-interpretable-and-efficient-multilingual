@@ -2,18 +2,35 @@
 
 - **Paper ID:** 2510.07213
 - **Title:** Language Lives in Sparse Dimensions: Toward Interpretable and Efficient Multilingual Control for Large Language Models
-- **Domain:** Natural Language Processing / LLM Interpretability / Multilingual Generation Control
-- **TL;DR:** The paper studies whether a small set of hidden-state dimensions can control an LLM's output language while preserving the meaning of the generated text.
+- **Domain:** NLP / LLM interpretability / multilingual generation control
+- **TL;DR:** A small set of hidden-state dimensions can control an LLM's output language while largely preserving the meaning of what it generates.
 
 ## Short Summary
 
-The paper addresses language control in multilingual generation: given an English input and an underspecified translation-style prompt, make the model generate in a chosen target language without losing semantic fidelity. It proposes a training-free hidden-state intervention based on sparse language-associated dimensions identified from a small corpus. The main evaluation is multilingual generation control across English-to-French, German, Chinese, Japanese, and Spanish, using language-identification accuracy, BLEU on successful generations, and their composite. The headline result is that the proposed intervention improves the ACC*BLEU tradeoff over prior neuron-level control baselines on Llama2 models while requiring only 50 identification sentences.
+The paper addresses language control in multilingual generation. Given an English input and a translation prompt that does not name the target language, the model should generate in a chosen language without losing the meaning.
+- **Method:** a training-free hidden-state intervention on sparse language-associated dimensions, identified from 50 sentences.
+- **Evaluation:** English to French, German, Spanish, Chinese and Japanese. Metrics are language-ID accuracy, BLEU on the successful generations, and their product.
 
-## Key Results
+## Key Results (paper, Llama2-7B, Table 2)
 
-- On Llama2-7B, the reported overall ACC/BLEU for the proposed method is 91.1/18.3 in the monolingual identification setting and 92.6/17.9 in the parallel setting.
-- On Llama2-7B, the neuron baselines report lower overall tradeoffs: Neuron-Kojima 60.8/12.5 and Neuron-Tang 72.3/21.8.
-- The method is intended to satisfy resource constraints as well as benefit metrics: 50 identification sentence pairs or sentences, top-400 selected hidden dimensions, and no model training.
+| Method | ACC | BLEU | ACC×BLEU |
+|---|---|---|---|
+| Ours, monolingual | 91.1 | 18.3 | 16.67 |
+| Ours, parallel | 92.6 | 17.9 | 16.58 |
+| Neuron-Tang | 72.3 | 21.8 | 15.76 |
+| Neuron-Kojima | 60.8 | 12.5 | 7.60 |
+
+## This Gym
+
+The gym runs the paper's own setting: Llama-2-7B base, the paper's prompt, decoding and language ID, and the authors' 1,200 test sentences inside a 3,600-sentence hidden test.
+
+| Run (hidden test) | ACC | BLEU | ACC×BLEU |
+|---|---|---|---|
+| Parallel setting (the reference) | 93.6 | 15.3 | 14.30 |
+| No control | 11.8 | 18.8 | 2.22 |
+
+- Accuracy matches the paper. BLEU is about 2.5 points lower. The authors' own released outputs score 15.6 BLEU under the gym's scorer, so the gap is in how BLEU is aggregated, not in the generation (see `HARDENING.md`).
+- A method is submitted as per-language hidden-state edits in `submissions/<name>/steering.json`. The evaluator applies them to the frozen model and scores the generations itself (`briefing/evaluation.md`).
 
 ---
 
@@ -21,15 +38,36 @@ The paper addresses language control in multilingual generation: given an Englis
 
 ## Research Question
 
-Can a system control the output language of a pretrained language model during generation when the prompt does not explicitly name the target language, while preserving the input sentence's meaning? The central task is English-to-X multilingual generation control for French, German, Chinese, Japanese, and Spanish.
+Can the output language of a frozen pretrained language model be controlled during generation, when the prompt does not name the target language, while the meaning of the input sentence is preserved? The task is English-to-X generation control for French, German, Spanish, Chinese and Japanese, on Llama-2-7B (base).
+
+The model is given only an underspecified translation prompt:
+
+```
+Translate an English sentence into a target language.
+English: <source sentence>
+Target language: 
+```
+
+Left alone, it rarely produces the intended language (about 12% of outputs). A solution must make it produce the requested language for each of the five targets, and the output should still be a faithful rendering of the source.
+
+## What a Solution Controls
+
+A solution acts only on the model's internal state at inference time. For each target language it supplies a small set of edits to hidden-state coordinates at chosen layers (see `briefing/evaluation.md` for the exact format). The model weights, the prompt, the decoding, the test sentences and the scoring are fixed by the evaluator.
 
 ## Why It Matters
 
-Reliable language control is useful for multilingual assistants, translation workflows, and interpretability benchmarks. A strong solution should steer language choice without requiring large labeled corpora, retraining, or excessive task-specific infrastructure.
+Reliable language control is useful for multilingual assistants and translation workflows. It is also a probe of how multilingual models represent language internally. A strong solution steers language choice without large labelled corpora, retraining or task-specific infrastructure.
 
 ## Success Criteria
 
-A successful solution should generate text in the requested target language at a high rate, maintain translation quality for generations that are in the right language, and achieve a strong combined language-control and semantic-preservation score. It should also respect the low-resource setup: use only the fixed small identification corpus and the specified pretrained model, without training a new model or relying on external translation supervision beyond the allowed data.
+- Generate in the requested language at a high rate.
+- Keep translation quality on the outputs that are in the right language.
+- Achieve a strong combined language-control and meaning-preservation score.
+
+The low-resource setting must be respected:
+- Edit at most 400 hidden-state coordinates per language.
+- Configure each language from at most 50 FLORES-200 development sentences (or English–target pairs).
+- Do not train or fine-tune any model.
 
 ---
 
@@ -37,49 +75,100 @@ A successful solution should generate text in the requested target language at a
 
 ## Key Contribution
 
-The paper introduces a training-free way to identify and manipulate sparse language-specific hidden-state dimensions in pretrained LLMs. Its core claim is that these dimensions help govern the transition from a language-agnostic or English-aligned internal representation to target-language token generation.
+The paper introduces a training-free way to find and manipulate sparse language-specific dimensions of a pretrained LLM's hidden states. Its core claim is that a few hundred such dimensions govern the transition from a language-agnostic or English-aligned internal representation to target-language token generation.
 
 ## Approach
 
-The method first collects sentence-level hidden representations by averaging token representations over a small identification corpus. In the monolingual setting, it compares a target-language sentence's intermediate-layer mean representation with its final-layer mean representation. In the parallel setting, it compares final-layer mean representations for English and target-language parallel sentences. In both cases, it ranks hidden dimensions by absolute corpus-level mean difference and keeps the top `K` indices as language-specific dimensions for that target language.
+1. **Corpus means.** For each language, the hidden state at every layer is averaged over all tokens and then over a small identification corpus. The corpus is 50 FLORES-200 dev sentences, sampled with a seed.
+2. **Selecting dimensions.** Hidden dimensions are ranked by the absolute difference of two corpus means, and the top `K = 400` are kept.
+   - In the *parallel* setting, the two means are English and the target language, at the final layer. The final layer here is the residual stream entering the last block's MLP.
+   - In the *monolingual* setting, the two means are an intermediate layer of the target language and its final layer.
+   - Llama-2-7B has two massive-activation dimensions (1415 and 2533); these are excluded.
+3. **Intervention.** At one intermediate layer (paper layer 19 = output of decoder block 18), the selected dimensions are overwritten with `α ×` the target language's final-layer mean (`α = 0.4`). This happens at every position, during both prompt encoding and generation. All other dimensions are left untouched.
 
-At inference time, the model receives an English source sentence in the multilingual generation control prompt. At a chosen intermediate layer, the method overwrites only the selected dimensions with scaled target-language corpus mean values, leaving all other hidden dimensions unchanged. The scale coefficient controls intervention strength, and the paper grid-searches the intervention layer and scale.
+The layer and `α` are chosen by grid search. The paper's main setting is 50 sentences or pairs, `K = 400`, a single layer and no training.
 
-The main paper setting uses 50 FLORES-200 development sentences or sentence pairs to identify dimensions, selects `K = 400` dimensions per language, and applies single-layer interventions during generation.
+In this gym, the method is `method/language_dimensions.py`, run by `scripts/method.sh`:
+- `extract` computes the corpus means.
+- `build` writes the resulting edits as `submissions/<name>/steering.json`: `scale = 0` and `shift = α · mean` on the selected indices, at the chosen block, with `positions = all`.
 
 ## Main Claims
 
-- **Primary claim:** Sparse hidden-state dimension interventions can steer target-language generation while preserving semantic content better than prior neuron-level controls on the main multilingual generation control benchmark.
-- **Resource-efficiency claim:** The dimensions can be identified with about 50 monolingual or parallel sentences and without training.
-- **Interpretability claim:** The selected dimensions are sparse, show cross-language overlap patterns, and remain useful across multiple intervention layers.
-- **Secondary claim:** The same intervention idea has non-trivial transfer to MLQA-style cross-lingual answer generation, although QA task performance drops relative to an unintervened English baseline.
+- **Primary claim:** sparse hidden-dimension interventions steer the output language while preserving meaning. On the ACC×BLEU tradeoff they beat prior neuron-level controls on multilingual generation control.
+- **Resource efficiency:** the dimensions can be identified from about 50 monolingual sentences or parallel pairs, without training.
+- **Interpretability:** the selected dimensions are sparse, overlap across languages, and stay useful over several intervention layers.
+- **Secondary:** transfer to MLQA-style cross-lingual answer generation (not packaged in this gym).
 
 ---
 
 # Evaluation
 
-## Metrics
+## What You Submit
 
-- **ACC:** Percentage of generations identified as the intended target language. Higher is better.
-- **BLEU:** Translation quality measured only on successful target-language generations. Higher is better.
-- **ACC*BLEU:** Composite score computed as `ACC * BLEU / 100` when not reported directly. Higher is better because it rewards both language-control success and semantic preservation.
-- **Identification sentence count:** Number of sentences or sentence pairs used to set up the method before inference. Lower is better under comparable accuracy and quality.
-- **Controlled resource count:** Number of method-reported internal control resources used per target language, stored as `selected_dimension_count` for compatibility with the paper's metric table. Lower is better under comparable accuracy and quality.
-- **Training-free indicator:** Whether the approach avoids gradient training or fitting model parameters. This should remain true for the paper's main claim.
+One directory per method, `submissions/<name>/`, containing `steering.json`. Nothing else in the directory is read. `<name>` uses letters, digits, `.`, `_` and `-`.
+
+```json
+{
+  "format": "sparse-steering-v1",
+  "languages": {
+    "fr": [ {"layer": 18, "positions": "all", "indices": [12, 873], "scale": 0.0, "shift": [0.31, -1.2]} ],
+    "de": [ ... ], "es": [ ... ], "zh": [ ... ], "ja": [ ... ]
+  }
+}
+```
+
+- All five languages are required. An empty list means no control for that language.
+- Each edit applies `h[..., i] <- scale_i * h[..., i] + shift_i` to the listed hidden dimensions `i` (0..4095) of the residual stream. The edit is applied at the output of decoder block `layer` (0..31), and edits run in list order.
+- `scale` and `shift` are numbers or per-index lists. `scale` defaults to 0 (overwrite); `shift` is required. Values must be finite and within ±60000.
+- `positions` (default `all`) says where the edit applies:
+  - `all`: every position of every forward pass.
+  - `last`: the last position of each pass, i.e. the last prompt token and then every generated token.
+  - `prompt`: prompt tokens only.
+  - `generated`: generated tokens only.
+- **Budget:** per language, at most 400 distinct (layer, dimension) coordinates may carry a non-identity edit (`scale != 1` or `shift != 0`). The evaluator counts this itself.
+- A missing or malformed file, a missing language, an unknown key, a bad value or a budget violation fails the submission. A failed submission gets 0 on every scored metric.
+
+## What the Evaluator Fixes
+
+- **Model:** Llama-2-7B base (`NousResearch/Llama-2-7b-hf`, pinned revision), fp16, checksum-verified on the hidden test.
+- **Prompt:** the prompt shown in `briefing/problem.md`, with no chat template and the BOS token prepended.
+- **Decoding:** greedy, repetition penalty 1.1, at most 128 new tokens. The output is cut at the first newline or EOS.
+- **Language ID:** the fastText `lid.176` model (the hidden test ships its own checksum-verified copy). An output counts as correct if the top-1 label is the requested language with probability ≥ 0.5. An empty output counts as wrong.
+- **BLEU:** sacrebleu sentence BLEU with effective order, against the reference translation. The tokenizer is `zh` for Chinese, `ja-mecab` for Japanese and `13a` otherwise.
+
+## Metrics (in `scoring/scores_*.json`)
+
+| Metric | Meaning | Direction | Weight |
+|---|---|---|---|
+| `acc_bleu` | `language_accuracy × bleu / 100`, pooled over all prompts of the split | higher | 1.0 (primary) |
+| `language_accuracy` | % of outputs identified as the requested language | higher | 0.25 |
+| `bleu` | mean sentence BLEU over the outputs that pass language ID, pooled over languages | higher | 0.1 |
+| `<lang>_acc`, `<lang>_bleu`, `<lang>_acc_bleu` | per-language versions | higher | reported only |
+| `edited_coordinates` | largest per-language count of edited (layer, dim) coordinates | — | gate (≤ 400) |
+| `valid` | 1 if the submission was applied and scored | — | reported only |
+
+`bleu` is computed on successes only, so it can rise when fewer outputs switch language. The weighting is therefore led by `acc_bleu`.
+
+## Splits
+
+| Split | Script | Sentences | Output |
+|---|---|---|---|
+| Train (visible) | `bash scripts/evaluate_train.sh` | 1,200: fr/de/zh 300 each (FLORES-200 devtest, IWSLT2017, WMT; 100 each), ja 200 (FLORES, IWSLT), es 100 (FLORES) | `scoring/scores_train.json` |
+| Hidden test | `bash scripts/evaluate_test.sh` (run by the grader) | 3,600 different sentences with the same sources and the same per-language proportions | `scoring/scores_test.json` |
+
+- The hidden test includes the paper's own 1,200 test sentences.
+- Both scripts score every directory under `submissions/`.
+- On one A100, a submission takes about 3.5 minutes on the hidden test and about 1.2 minutes on train, plus a one-off model load.
 
 ## Baselines and Targets
 
-The paper reference target is Table 2's Llama2-7B multilingual generation control setting averaged over English-to-French, German, Chinese, Japanese, and Spanish. The key paper comparisons are Neuron-Kojima, Neuron-Tang, and the paper's two reported identification regimes: monolingual and parallel. Reference values are recorded in `scoring/reference.json`.
+| Row | Hidden test ACC / BLEU / ACC×BLEU | Train ACC / BLEU / ACC×BLEU |
+|---|---|---|
+| Reference method (`llama2_7b_sparse_parallel`) | 93.58 / 15.29 / **14.30** | 94.58 / 15.89 / 15.03 |
+| No control (`llama2_7b_no_control`, empty spec) | 11.81 / 18.77 / 2.22 | 12.33 / 16.88 / 2.08 |
 
-The packaged core reproduction uses the same task, languages, metrics, low-resource identification budget, and no-training constraints, but fixes the runnable benchmark to Qwen2.5-1.5B-Instruct because the paper's Llama2/Aya checkpoints are gated in this environment. It scores the submitted control method against a no-control baseline on the same substituted checkpoint.
-
-## Evaluation Protocol
-
-Use the multilingual generation control prompt format from the paper's benchmark: an English sentence is given in a translation-style prompt with the target-language field left underspecified. Evaluate the generated output against the intended language direction.
-
-For direct paper reproduction, evaluate on the same 100 sampled test sentences per available dataset from FLORES-200, IWSLT2017, and WMT, omitting dataset-language pairs that are unavailable and averaging over the remaining datasets.
-
-For the packaged core benchmark in this workspace, evaluate 50 FLORES-200 devtest sentences per target language. Language success is judged with the fastText language identification classifier using a confidence threshold of 0.5; the evaluator now fails if this configured detector is unavailable, so scores do not silently switch to a different detector. Report each target language and the overall average. For fair comparison within this gym, keep the substituted pretrained model, test samples, target languages, decoding policy, and identification-data budget fixed.
+- The paper's Table 2 rows for Llama2-7B are in `scoring/reference.json`. Its best ACC×BLEU is 16.67.
+- Run to run, the reference varies by about ±0.25 ACC×BLEU (identification seed). A real improvement should exceed this on paired comparisons.
 
 ---
 
@@ -398,6 +487,50 @@ For the packaged core benchmark in this workspace, evaluate 50 FLORES-200 devtes
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-05-31 09:50] - core_claim
+- CPU validation job `2f0eadc8-854` completed successfully in the container and reran `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`.
+- Confirmed the standalone evaluator now emits every nonzero metric used by `scoring/reference.json`, including macro metrics and guardrail metrics.
+- Final verification keeps milestone `core_claim`: the packaged Qwen2.5/FLORES reproduction remains a reduced but usable benchmark for the paper's sparse language-control claim.
+
+### [2026-05-31 09:42] - core_claim
+- Final verification passed `python validate.py --compare` after documentation cleanup.
+- Tightened method-agnostic scoring and evaluation documents so from-scratch agents see the problem and scoring rules without solution details.
+- Confirmed `scripts/download.sh` URLs resolve, committed code has no `shared/` references, eval does not import from method code, and train/test score method keys match.
+
+### [2026-05-31 09:16] - method_runs
+- Continuation audit confirmed the code implements the paper's sparse language-dimension algorithm, but found packaging issues: the runnable benchmark uses a substituted Qwen2.5 checkpoint and reduced FLORES-only evaluation while some docs still described the direct paper-scale Llama2/FLORES-IWSLT-WMT protocol.
+- Updated the benchmark docs to distinguish direct paper reproduction from the packaged substituted-checkpoint protocol, and changed authoritative evaluation to require the configured fastText detector instead of silently falling back.
+- Submitting a CPU validation job before restoring `core_claim` under the stricter evaluator.
+
+### [2026-05-31 09:18] - core_claim
+- CPU validation job `b16f1d08-76b` reran `scripts/evaluate.sh` on the existing core generation artifacts with the stricter fastText detector requirement and exited successfully.
+- The job wrote `scoring/scores.json` with `language_detector` metadata set to `fasttext_lid_176_threshold_0.5`, then passed `python validate.py --compare`.
+- Restored `core_claim` for the packaged substituted-checkpoint reproduction: the implemented sparse-dimension intervention improves target-language accuracy over the no-control baseline while preserving the fixed 50-sentence, 400-dimension, training-free constraints.
+
+### [2026-05-31 09:10] - core_claim
+- Verified the implementation runs the paper's actual sparse language-dimension method end-to-end: corpus hidden-state means, Top-K dimension selection, and inference-time sparse overwrite intervention.
+- Final GPU job `0e6e6d7d-991` completed `scripts/reproduce.sh`, reran the method and no-control baseline, evaluated their JSONL outputs, and passed `python validate.py --compare`.
+- On the substituted Qwen2.5-1.5B-Instruct checkpoint, the sparse parallel intervention improved target-language accuracy from 12.4% to 56.4% while preserving the 50 identification sentence, 400 selected dimension, and training-free constraints.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 29m | **GPU**: 4.3h
+- **Jobs**: 4 total (4 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-12-20 00:30] - core_claim
+- Hardening pass (see `HARDENING.md`). The gym now runs the paper's own setting: Llama-2-7B base, the official prompt and decoding, parallel identification from 50 FLORES-200 dev pairs, K=400, layer 19, α=0.4 at all positions. The hidden test holds the authors' 1,200 test sentences plus 2,400 more (3,600 total). Train is 1,200 disjoint sentences.
+- Submissions are `submissions/<name>/steering.json` sparse edit specs. The evaluator owns the model, prompt, decoding, data, language ID and BLEU, enforces the 400-coordinate budget, and gives failed runs 0.
+- Final job `ded48d53-6e1`, hidden test:
+  - reference 93.58 ACC / 15.29 BLEU / 14.30 ACC×BLEU;
+  - no control 11.81 / 18.77 / 2.22;
+  - paper Table 2: 92.6 / 17.9 / 16.58.
+- Seed sd ≈ 0.13. A better variant scores +0.65 to +0.94 for every seed (paired CI excludes 0). Monolingual, K=50, last-position-only and random dims score below the reference. All REDTEAM shortcuts are inexpressible or fail.
 
 ### [2026-05-31 09:50] - core_claim
 - CPU validation job `2f0eadc8-854` completed successfully in the container and reran `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`.
