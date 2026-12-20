@@ -1,21 +1,15 @@
 #!/bin/bash
-# Method-agnostic train-slice evaluation for multilingual generation-control artifacts.
+# Train split (visible): scores every submission directory under SUBMISSIONS_ROOT
+# (default submissions/) on the train sentences, exactly as the hidden test does.
 #
-# Expected JSONL rows:
-#   experiment, method, model, target_lang, source, reference, output
+# Usage: bash scripts/evaluate_train.sh [SUBMISSIONS_ROOT] [OUTPUT_JSON]
 
-set -euo pipefail
+set -uo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
-INPUT="${1:-checkpoints/core_claim_generations.jsonl}"
-OUTPUT="${2:-scoring/scores_train.json}"
+ROOT="${1:-submissions}"
+OUT="${2:-scoring/scores_train.json}"
 
-mkdir -p scoring
-
-python3 eval/train/evaluate.py \
-  --input "$INPUT" \
-  --output "$OUTPUT" \
-  --fasttext-model data/downloads/fasttext/lid.176.ftz \
-  --experiments-md scoring/EXPERIMENTS.md \
-  --pretty
+rm -f "$OUT"
+python3 eval/train/evaluate.py --submissions-root "$ROOT" --output "$OUT"

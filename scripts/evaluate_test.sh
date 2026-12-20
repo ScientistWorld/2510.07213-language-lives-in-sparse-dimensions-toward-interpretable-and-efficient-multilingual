@@ -1,21 +1,12 @@
 #!/bin/bash
-# Method-agnostic held-out test-slice evaluation for multilingual generation-control artifacts.
-#
-# Expected JSONL rows:
-#   experiment, method, model, target_lang, source, reference, output
+# Hidden test: scores every submission directory under submissions/ (each holding a
+# steering.json) on the held-out sentences. The evaluator loads the frozen model,
+# applies each spec, generates, and recomputes every metric from its own outputs.
+# Writes scoring/scores_test.json; a failed or invalid submission gets 0 everywhere.
 
-set -euo pipefail
+set -uo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
-INPUT="${1:-checkpoints/core_claim_generations.jsonl}"
-OUTPUT="${2:-scoring/scores_test.json}"
-
-mkdir -p scoring
-
-python3 eval/test/evaluate.py \
-  --input "$INPUT" \
-  --output "$OUTPUT" \
-  --fasttext-model data/downloads/fasttext/lid.176.ftz \
-  --experiments-md scoring/EXPERIMENTS.md \
-  --pretty
+rm -f scoring/scores_test.json
+python3 eval/test/evaluate.py --submissions-root submissions --output scoring/scores_test.json

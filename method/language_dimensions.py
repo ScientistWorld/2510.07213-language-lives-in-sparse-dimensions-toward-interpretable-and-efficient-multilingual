@@ -1,11 +1,27 @@
 #!/usr/bin/env python3
-"""Training-free language-specific dimension identification and steering.
+"""Language-specific dimensions (Zhong et al., 2025): identification + sparse overwrite spec.
 
-This implements the paper's actual computation:
-1. Average hidden states for a small multilingual corpus.
-2. Select Top-K dimensions with largest language-specific differences.
-3. During generation, overwrite only those dimensions at one layer with
-   alpha-scaled target-language corpus means.
+Follows the authors' release (github.com/ku-nlp/language-specific-dimensions):
+
+extract
+    Llama-2-7B is run as an encoder on N sentences sampled from the FLORES-200 dev
+    split (``random.seed(seed); random.sample(range(997), N)``; the same indices for
+    every language). For every sentence the token-averaged representation is taken
+    at every depth and averaged over sentences, giving per-language corpus means.
+    Depth keys follow the release: ``layer_0`` is the embedding output, ``layer_k``
+    (1 <= k <= 30) is the output of decoder block k-1, and ``layer_31`` (the "final
+    layer") is the last block's residual stream before its MLP (the input of
+    ``layers[31].post_attention_layernorm``).
+
+build
+    parallel:     diff = mean_en[final]   - mean_lang[final]
+    monolingual:  diff = mean_lang[anchor] - mean_lang[final]
+    Dimensions 1415 and 2533 (Llama-2-7B's massive-activation dimensions) are
+    excluded, as in the release. The top-K dimensions by |diff| are overwritten at
+    the output of decoder block ``layer - 1`` (paper layer numbers are 1-based) with
+    ``alpha * mean_lang[final]`` at every position (prompt and generated tokens).
+    The result is written as ``<out-root>/<name>/steering.json`` in the
+    ``sparse-steering-v1`` format that the evaluators apply.
 """
 
 from __future__ import annotations
@@ -13,273 +29,180 @@ from __future__ import annotations
 import argparse
 import json
 import random
-from dataclasses import dataclass
 from pathlib import Path
 
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+LANGS = ["fr", "de", "es", "zh", "ja"]
+FLORES = {"en": "eng_Latn", "fr": "fra_Latn", "de": "deu_Latn", "es": "spa_Latn", "zh": "zho_Hans", "ja": "jpn_Jpan"}
+NUM_LAYERS = 32
+HIDDEN = 4096
+LLAMA2_7B_EXCLUDED_DIMS = (1415, 2533)
 
 
-LANGS = {
-    "fr": {"flores": "fra_Latn", "name": "French"},
-    "de": {"flores": "deu_Latn", "name": "German"},
-    "es": {"flores": "spa_Latn", "name": "Spanish"},
-    "zh": {"flores": "zho_Hans", "name": "Chinese"},
-    "ja": {"flores": "jpn_Jpan", "name": "Japanese"},
-}
+# --------------------------------------------------------------------------- extract
 
 
-@dataclass
-class FloresSplit:
-    english: list[str]
-    targets: dict[str, list[str]]
+def read_flores_dev(root: Path) -> dict[str, list[str]]:
+    out = {}
+    for lang, code in FLORES.items():
+        path = root / "flores200_dataset" / "dev" / f"{code}.dev"
+        out[lang] = path.read_text(encoding="utf-8").splitlines()
+    n = {len(v) for v in out.values()}
+    if len(n) != 1:
+        raise RuntimeError(f"FLORES dev files have different lengths: {n}")
+    return out
 
 
-def read_flores(root: Path, split: str, langs: list[str]) -> FloresSplit:
-    split_dir = root / "flores200_dataset" / split
-    english_path = split_dir / "eng_Latn.dev" if split == "dev" else split_dir / "eng_Latn.devtest"
-    suffix = ".dev" if split == "dev" else ".devtest"
-    english = english_path.read_text(encoding="utf-8").splitlines()
-    targets: dict[str, list[str]] = {}
-    for lang in langs:
-        code = LANGS[lang]["flores"]
-        path = split_dir / f"{code}{suffix}"
-        targets[lang] = path.read_text(encoding="utf-8").splitlines()
-    return FloresSplit(english=english, targets=targets)
+def extract(args: argparse.Namespace) -> None:
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    data = read_flores_dev(Path(args.flores_root))
+    n_dev = len(data["en"])
+    if args.num_samples > n_dev:
+        raise ValueError(f"num_samples {args.num_samples} > {n_dev}")
+    indices = random.sample(range(n_dev), args.num_samples)
 
-def load_model(model_path: Path):
-    tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True, trust_remote_code=True)
-    if tokenizer.pad_token_id is None:
-        tokenizer.pad_token = tokenizer.eos_token
-    dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
-    model = AutoModelForCausalLM.from_pretrained(
-        model_path,
-        torch_dtype=dtype,
-        device_map="auto" if torch.cuda.is_available() else None,
-        local_files_only=True,
-        trust_remote_code=True,
-    )
-    model.eval()
-    return tokenizer, model
-
-
-def sentence_mean(
-    model,
-    tokenizer,
-    text: str,
-    layer_index: int,
-    max_length: int,
-) -> torch.Tensor:
+    tok = AutoTokenizer.from_pretrained(args.model_path, local_files_only=True)
+    try:
+        model = AutoModelForCausalLM.from_pretrained(args.model_path, local_files_only=True, dtype=torch.bfloat16)
+    except TypeError:
+        model = AutoModelForCausalLM.from_pretrained(args.model_path, local_files_only=True, torch_dtype=torch.bfloat16)
+    model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
     device = next(model.parameters()).device
-    batch = tokenizer(text, return_tensors="pt", truncation=True, max_length=max_length).to(device)
-    with torch.inference_mode():
-        outputs = model(**batch, output_hidden_states=True, use_cache=False)
-    hidden = outputs.hidden_states[layer_index].float().squeeze(0)
-    mask = batch["attention_mask"].squeeze(0).bool()
-    return hidden[mask].mean(dim=0).cpu()
+    layers = model.model.layers
+    assert len(layers) == NUM_LAYERS
+
+    captured: dict[int, torch.Tensor] = {}
+
+    def save(key):
+        def hook(_m, _inp, out):
+            captured[key] = (out[0] if isinstance(out, tuple) else out).detach()
+        return hook
+
+    handles = [model.model.embed_tokens.register_forward_hook(save(0))]
+    for k in range(1, NUM_LAYERS - 1):  # layer_k = output of block k-1, k = 1..30
+        handles.append(layers[k - 1].register_forward_hook(save(k)))
+
+    def pre_mlp(_m, inp, _out):
+        captured[NUM_LAYERS - 1] = inp[0].detach()
+
+    handles.append(layers[NUM_LAYERS - 1].post_attention_layernorm.register_forward_hook(pre_mlp))
+
+    means = {}
+    try:
+        with torch.inference_mode():
+            for lang in FLORES:
+                acc = torch.zeros(NUM_LAYERS, HIDDEN, dtype=torch.float64)
+                for i in indices:
+                    enc = tok(data[lang][i], return_tensors="pt", truncation=True, max_length=args.max_length).to(device)
+                    captured.clear()
+                    model(**enc, use_cache=False)
+                    for k in range(NUM_LAYERS):
+                        acc[k] += captured[k][0].float().mean(dim=0).double().cpu()
+                means[lang] = (acc / len(indices)).float()
+                print(f"extracted {lang} over {len(indices)} sentences", flush=True)
+    finally:
+        for h in handles:
+            h.remove()
+
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"means": means, "indices": indices, "seed": args.seed, "num_samples": args.num_samples,
+                "split": "FLORES-200 dev", "model_path": str(args.model_path)}, out)
+    print(f"saved {out}")
 
 
-def corpus_mean(
-    model,
-    tokenizer,
-    sentences: list[str],
-    layer_index: int,
-    max_length: int,
-) -> torch.Tensor:
-    means = [sentence_mean(model, tokenizer, text, layer_index, max_length) for text in sentences]
-    return torch.stack(means, dim=0).mean(dim=0)
+# --------------------------------------------------------------------------- build
 
 
-def identify(args: argparse.Namespace) -> None:
-    random.seed(args.seed)
-    langs = args.languages.split(",")
-    tokenizer, model = load_model(Path(args.model_path))
-    data = read_flores(Path(args.flores_root), "dev", langs)
-    out_dir = Path(args.output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+def load_stats(path: Path):
+    """Means per language: tensor [32, 4096]. Accepts this module's .pt or the release's JSON."""
+    import torch
 
-    for lang in langs:
-        n = min(args.identification_sentences, len(data.english), len(data.targets[lang]))
-        indices = random.sample(range(len(data.english)), n)
-        target = [data.targets[lang][i] for i in indices]
-        target_final = corpus_mean(model, tokenizer, target, args.final_layer, args.max_length)
-        if args.mode == "parallel":
-            english = [data.english[i] for i in indices]
-            reference = corpus_mean(model, tokenizer, english, args.final_layer, args.max_length)
-        elif args.mode == "monolingual":
-            reference = corpus_mean(model, tokenizer, target, args.anchor_layer, args.max_length)
-        else:
-            raise ValueError(f"unknown mode: {args.mode}")
-
-        diff = (target_final - reference).abs()
-        topk = torch.topk(diff, k=min(args.top_k, diff.numel())).indices.cpu()
-        artifact = {
-            "language": lang,
-            "mode": args.mode,
-            "indices": topk,
-            "target_final_mean": target_final,
-            "target_selected_mean": target_final[topk].cpu(),
-            "diff": diff.cpu(),
-            "model_path": str(args.model_path),
-            "anchor_layer": args.anchor_layer,
-            "final_layer": args.final_layer,
-            "top_k": int(topk.numel()),
-            "identification_sentences": n,
-            "seed": args.seed,
-        }
-        torch.save(artifact, out_dir / f"{args.mode}_{lang}.pt")
+    if path.suffix == ".json":
+        summary = json.loads(path.read_text(encoding="utf-8"))["summary"]
+        return {lang: torch.tensor([summary[lang][f"layer_{k}"]["mean"] for k in range(NUM_LAYERS)], dtype=torch.float32)
+                for lang in FLORES}, None
+    obj = torch.load(path, map_location="cpu", weights_only=True)
+    return obj["means"], obj
 
 
-def build_prompt(source: str) -> str:
-    return (
-        "Translate an English sentence into a target language.\n"
-        f"English: {source}\n"
-        "Target language:"
-    )
+def select_dims(stats, lang: str, setting: str, k: int, anchor: int, excluded, random_seed: int | None):
+    import torch
+
+    final = stats[lang][NUM_LAYERS - 1]
+    if random_seed is not None:
+        pool = [d for d in range(HIDDEN) if d not in set(excluded)]
+        rng = random.Random(f"{random_seed}-{lang}")
+        return torch.tensor(sorted(rng.sample(pool, k)), dtype=torch.long), final
+    if setting == "parallel":
+        source = stats["en"][NUM_LAYERS - 1]
+    elif setting == "monolingual":
+        source = stats[lang][anchor]
+    else:
+        raise ValueError(setting)
+    diff = (source - final).abs()
+    for d in excluded:
+        diff[d] = 0.0
+    idx = torch.argsort(-diff, stable=True)[:k]
+    return idx, final
 
 
-def format_generation_prompt(tokenizer, source: str, use_chat_template: bool) -> str:
-    prompt = build_prompt(source)
-    if not use_chat_template:
-        return prompt
-    if getattr(tokenizer, "chat_template", None) is None:
-        return prompt
-    return tokenizer.apply_chat_template(
-        [{"role": "user", "content": prompt}],
-        tokenize=False,
-        add_generation_prompt=True,
-    )
-
-
-def attach_intervention(
-    model,
-    layer: int,
-    indices: torch.Tensor,
-    values: torch.Tensor,
-    alpha: float,
-    position: str,
-):
-    block = model.model.layers[layer]
-    indices = indices.to(dtype=torch.long)
-    if values.numel() != indices.numel():
-        values = values[indices]
-
-    def hook(_module, _inputs, output):
-        if isinstance(output, tuple):
-            hidden = output[0].clone()
-            rest = output[1:]
-        else:
-            hidden = output.clone()
-            rest = None
-        local_indices = indices.to(device=hidden.device)
-        local_values = values.to(device=hidden.device, dtype=hidden.dtype) * alpha
-        if position == "all":
-            hidden[..., local_indices] = local_values
-        elif position == "last":
-            if hidden.dim() == 3:
-                hidden[:, -1, local_indices] = local_values
-            elif hidden.dim() == 2:
-                hidden[-1, local_indices] = local_values
-            else:
-                raise ValueError(f"unsupported hidden shape for last-position intervention: {tuple(hidden.shape)}")
-        else:
-            raise ValueError(f"unknown intervention position: {position}")
-        if rest is None:
-            return hidden
-        return (hidden, *rest)
-
-    return block.register_forward_hook(hook)
-
-
-def generate(args: argparse.Namespace) -> None:
-    random.seed(args.seed)
-    langs = args.languages.split(",")
-    tokenizer, model = load_model(Path(args.model_path))
-    data = read_flores(Path(args.flores_root), "devtest", langs)
-    out_path = Path(args.output_jsonl)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    eos = tokenizer.eos_token_id
-
-    with out_path.open("w", encoding="utf-8") as f:
-        for lang in langs:
-            artifact = torch.load(Path(args.artifact_dir) / f"{args.mode}_{lang}.pt", map_location="cpu")
-            n = min(args.eval_sentences, len(data.english), len(data.targets[lang]))
-            for i in range(n):
-                prompt = format_generation_prompt(tokenizer, data.english[i], args.use_chat_template)
-                inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=args.max_prompt_length)
-                inputs = inputs.to(next(model.parameters()).device)
-                handle = attach_intervention(
-                    model,
-                    args.intervention_layer,
-                    artifact["indices"],
-                    artifact.get("target_selected_mean", artifact["target_final_mean"]),
-                    args.alpha,
-                    args.intervention_position,
-                )
-                try:
-                    with torch.inference_mode():
-                        generated = model.generate(
-                            **inputs,
-                            do_sample=False,
-                            max_new_tokens=args.max_new_tokens,
-                            pad_token_id=tokenizer.pad_token_id,
-                            eos_token_id=eos,
-                        )
-                finally:
-                    handle.remove()
-                new_tokens = generated[0, inputs["input_ids"].shape[1] :]
-                output = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
-                row = {
-                    "experiment": "main_multilingual_generation",
-                    "method": f"language_dims_{args.mode}",
-                    "score_key": args.score_key or f"llama2_7b_ours_{args.mode}",
-                    "model": Path(args.model_path).name,
-                    "target_lang": lang,
-                    "source": data.english[i],
-                    "reference": data.targets[lang][i],
-                    "output": output,
-                    "identification_sentence_count": artifact["identification_sentences"],
-                    "selected_dimension_count": artifact["top_k"],
-                    "training_free": True,
-                }
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+def build(args: argparse.Namespace) -> None:
+    stats, _ = load_stats(Path(args.stats))
+    overrides = json.loads(args.per_lang) if args.per_lang else {}
+    excluded = [] if args.no_exclude else list(LLAMA2_7B_EXCLUDED_DIMS)
+    spec = {"format": "sparse-steering-v1", "languages": {}, "notes": {}}
+    for lang in LANGS:
+        layer, alpha = overrides.get(lang, (args.layer, args.alpha))
+        idx, final = select_dims(stats, lang, args.setting, args.k, args.anchor_layer, excluded, args.random_dims_seed)
+        values = (alpha * final[idx]).tolist()
+        spec["languages"][lang] = [{
+            "layer": int(layer) - 1,
+            "positions": args.positions,
+            "indices": [int(i) for i in idx.tolist()],
+            "scale": 0.0,
+            "shift": [round(float(v), 6) for v in values],
+        }] if args.k > 0 else []
+        spec["notes"][lang] = {"paper_layer_1based": int(layer), "alpha": float(alpha)}
+    spec["notes"]["method"] = {
+        "setting": args.setting, "k": args.k, "anchor_layer": args.anchor_layer, "positions": args.positions,
+        "random_dims_seed": args.random_dims_seed, "stats": str(args.stats),
+    }
+    out = Path(args.out_root) / args.name / "steering.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(spec) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    sub = parser.add_subparsers(dest="command", required=True)
-
-    common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--model-path", default="data/downloads/Qwen2.5-1.5B-Instruct")
-    common.add_argument("--flores-root", default="data/downloads/flores200")
-    common.add_argument("--languages", default="fr,de,es,zh,ja")
-    common.add_argument("--mode", choices=["monolingual", "parallel"], default="monolingual")
-    common.add_argument("--seed", type=int, default=13)
-
-    p_identify = sub.add_parser("identify", parents=[common])
-    p_identify.add_argument("--output-dir", default="checkpoints/language_dimensions")
-    p_identify.add_argument("--identification-sentences", type=int, default=50)
-    p_identify.add_argument("--top-k", type=int, default=200)
-    p_identify.add_argument("--anchor-layer", type=int, default=20)
-    p_identify.add_argument("--final-layer", type=int, default=-1)
-    p_identify.add_argument("--max-length", type=int, default=192)
-    p_identify.set_defaults(func=identify)
-
-    p_generate = sub.add_parser("generate", parents=[common])
-    p_generate.add_argument("--artifact-dir", default="checkpoints/language_dimensions")
-    p_generate.add_argument("--output-jsonl", default="checkpoints/language_dimensions/predictions.jsonl")
-    p_generate.add_argument("--eval-sentences", type=int, default=20)
-    p_generate.add_argument("--intervention-layer", type=int, default=19)
-    p_generate.add_argument("--alpha", type=float, default=0.4)
-    p_generate.add_argument("--intervention-position", choices=["last", "all"], default="last")
-    p_generate.add_argument("--use-chat-template", action="store_true")
-    p_generate.add_argument("--score-key")
-    p_generate.add_argument("--max-prompt-length", type=int, default=512)
-    p_generate.add_argument("--max-new-tokens", type=int, default=96)
-    p_generate.set_defaults(func=generate)
-
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("extract")
+    e.add_argument("--model-path", default="data/downloads/Llama-2-7b-hf")
+    e.add_argument("--flores-root", default="data/downloads/flores200")
+    e.add_argument("--seed", type=int, default=42)
+    e.add_argument("--num-samples", type=int, default=50)
+    e.add_argument("--max-length", type=int, default=512)
+    e.add_argument("--output", required=True)
+    e.set_defaults(func=extract)
+    b = sub.add_parser("build")
+    b.add_argument("--stats", required=True)
+    b.add_argument("--setting", choices=["parallel", "monolingual"], default="parallel")
+    b.add_argument("--k", type=int, default=400)
+    b.add_argument("--layer", type=int, default=19, help="1-based intervention layer (paper numbering)")
+    b.add_argument("--alpha", type=float, default=0.4)
+    b.add_argument("--anchor-layer", type=int, default=20, help="monolingual anchor depth key (layer_k)")
+    b.add_argument("--positions", choices=["all", "last"], default="all")
+    b.add_argument("--per-lang", default="", help='JSON {"fr": [layer, alpha], ...} overriding --layer/--alpha')
+    b.add_argument("--random-dims-seed", type=int, default=None, help="ablation: random instead of top-K dims")
+    b.add_argument("--no-exclude", action="store_true", help="do not exclude dims 1415/2533")
+    b.add_argument("--name", required=True)
+    b.add_argument("--out-root", default="submissions")
+    b.set_defaults(func=build)
+    args = ap.parse_args()
     args.func(args)
 
 

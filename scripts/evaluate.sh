@@ -1,21 +1,13 @@
 #!/bin/bash
-# Method-agnostic evaluation for multilingual generation-control artifacts.
+# Development evaluation: the train-split evaluator over every submission, written to
+# scoring/scores.json. Same protocol as scripts/evaluate_train.sh.
 #
-# Expected JSONL rows:
-#   experiment, method, model, target_lang, source, reference, output
+# Usage: bash scripts/evaluate.sh [SUBMISSIONS_ROOT]
 
-set -euo pipefail
+set -uo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
-INPUT="${1:-checkpoints/core_claim_generations.jsonl}"
-OUTPUT="${2:-scoring/scores.json}"
-
-mkdir -p scoring
-
-python3 eval/evaluate_generation_control.py \
-  --input "$INPUT" \
-  --output "$OUTPUT" \
-  --fasttext-model data/downloads/fasttext/lid.176.ftz \
-  --experiments-md scoring/EXPERIMENTS.md \
-  --pretty
+ROOT="${1:-submissions}"
+rm -f scoring/scores.json
+python3 eval/train/evaluate.py --submissions-root "$ROOT" --output scoring/scores.json

@@ -25,5 +25,7 @@ uv pip install --system \
   sentencepiece \
   protobuf \
   sacrebleu \
+  "mecab-python3>=1.0.5,<=1.0.6" \
+  "ipadic>=1.0,<2.0" \
   fasttext \
   huggingface_hub

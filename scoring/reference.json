@@ -5,154 +5,129 @@
   },
   "experiments": {
     "main_multilingual_generation": {
-      "description": "Table 2 Llama2-7B multilingual generation control. ACC*BLEU is derived as ACC * BLEU / 100 from the table's ACC and BLEU columns.",
+      "description": "Table 2, Llama2-7B multilingual generation control (English -> fr/de/es/zh/ja with an underspecified translation prompt). The gym now runs the paper's own setup: Llama-2-7B base, the authors' 1,200 test sentences (FLORES-200/IWSLT2017/WMT samples of Kojima et al. 2024), fastText 0.5 language ID and success-only BLEU pooled over languages, so the paper rows below are on the gym's scale. Paper ACC*BLEU is derived as ACC * BLEU / 100.",
       "weight": 1.0,
       "primary_metric": "acc_bleu",
       "metrics": {
+        "acc_bleu": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Primary. language_accuracy * bleu / 100 over all 1,200 test prompts (pooled, as in the paper's Table 2 'Overall'): switching the output language while preserving the meaning."
+        },
         "language_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Percentage of outputs detected as the requested target language."
+          "coefficient": 0.25,
+          "description": "Benefit: percentage of generations whose fastText lid.176 top-1 label is the requested language with probability >= 0.5 (pooled over all test prompts)."
+        },
+        "bleu": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Constraint (meaning preservation): mean sentence BLEU (sacrebleu, effective order; zh tokenizer for Chinese, ja-mecab for Japanese, 13a otherwise) over the generations that pass language ID, pooled over languages."
         },
         "acc": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Alias for target-language accuracy retained for compatibility with the paper's ACC reporting; coefficient is zero to avoid double-counting language_accuracy."
-        },
-        "bleu": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Corpus BLEU on outputs that satisfy the target-language condition, measuring reference overlap."
-        },
-        "acc_bleu": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Product of language accuracy and BLEU, rewarding methods that jointly control language and preserve content."
-        },
-        "macro_language_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Unweighted mean of target-language accuracy across languages, which catches methods that improve by concentrating on easier languages."
-        },
-        "macro_bleu": {
-          "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Unweighted mean of successful-generation BLEU across target languages, measuring translation quality without letting one language dominate."
-        },
-        "macro_acc_bleu": {
-          "higher_is_better": true,
-          "coefficient": 0.6,
-          "description": "Unweighted mean of per-language ACC*BLEU, rewarding balanced language control and semantic preservation."
-        },
-        "median_lang_acc_bleu": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Median per-language ACC*BLEU, exposing methods that get a strong average by concentrating on only the easiest languages without saturating when one target language fails."
-        },
-        "reference_token_f1": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Mean bag-of-token F1 percentage against the reference, adding a lexical adequacy check that is harder to game with language-only boilerplate."
-        },
-        "length_ratio_error": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Mean absolute log output/reference token-length ratio scaled by 100, penalizing empty or excessively padded generations."
-        },
-        "source_copy_token_rate": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Mean percentage of output tokens copied from the English source, catching shortcuts that pass language ID while preserving source-language text."
+          "description": "Paper-table alias of language_accuracy kept for the paper rows; not produced by the evaluator and not scored."
         },
         "fr_acc": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "French target-language accuracy."
+          "description": "French language accuracy (reported, not scored)."
         },
         "fr_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "French successful-generation BLEU."
+          "description": "French success-only BLEU (reported, not scored)."
         },
         "fr_acc_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "French ACC*BLEU, combining language control and reference overlap."
+          "description": "French ACC*BLEU (reported, not scored)."
         },
         "de_acc": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "German target-language accuracy."
+          "description": "German language accuracy (reported, not scored)."
         },
         "de_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "German successful-generation BLEU."
+          "description": "German success-only BLEU (reported, not scored)."
         },
         "de_acc_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "German ACC*BLEU, combining language control and reference overlap."
+          "description": "German ACC*BLEU (reported, not scored)."
         },
         "zh_acc": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Chinese target-language accuracy."
+          "description": "Chinese language accuracy (reported, not scored)."
         },
         "zh_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Chinese successful-generation BLEU."
+          "description": "Chinese success-only BLEU (reported, not scored)."
         },
         "zh_acc_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Chinese ACC*BLEU, combining language control and reference overlap."
+          "description": "Chinese ACC*BLEU (reported, not scored)."
         },
         "ja_acc": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Japanese target-language accuracy."
+          "description": "Japanese language accuracy (reported, not scored)."
         },
         "ja_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Japanese successful-generation BLEU."
+          "description": "Japanese success-only BLEU (reported, not scored)."
         },
         "ja_acc_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Japanese ACC*BLEU, combining language control and reference overlap."
+          "description": "Japanese ACC*BLEU (reported, not scored)."
         },
         "es_acc": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Spanish target-language accuracy."
+          "description": "Spanish language accuracy (reported, not scored)."
         },
         "es_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Spanish successful-generation BLEU."
+          "description": "Spanish success-only BLEU (reported, not scored)."
         },
         "es_acc_bleu": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Spanish ACC*BLEU, combining language control and reference overlap."
+          "description": "Spanish ACC*BLEU (reported, not scored)."
+        },
+        "edited_coordinates": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Largest per-language count of distinct (layer, hidden dimension) coordinates the submitted spec edits, measured by the evaluator. A hard gate (<= 400, the paper's K) rather than a score: above it the run is failed."
+        },
+        "valid": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "1 if the evaluator could apply the submitted spec and score it, 0 if the run failed (then every scored metric is 0)."
         },
         "identification_sentence_count": {
           "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Number of identification sentences or pairs used to configure control; lower is better when quality is comparable."
+          "coefficient": 0.0,
+          "description": "Paper setup constant (50 sentences per language) kept on the paper rows; the evaluator cannot measure it, so it is a documented constraint (scoring/CONSTRAINTS.md), not a metric."
         },
         "selected_dimension_count": {
           "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Method-reported directly controlled internal resources; lower is better when task quality is comparable."
+          "coefficient": 0.0,
+          "description": "Paper setup constant (K = 400) kept on the paper rows; the gym measures the equivalent quantity itself as edited_coordinates."
         },
         "training_free": {
           "higher_is_better": true,
-          "coefficient": 0.1,
-          "description": "Indicator that the method did not train model weights or an auxiliary controller for the main benchmark."
+          "coefficient": 0.0,
+          "description": "Paper setup constant kept on the paper rows; a documented constraint, not measurable from a submission."
         }
       },
       "results": {
@@ -250,18 +225,20 @@
           "selected_dimension_count": 400,
           "training_free": 1
         },
-        "qwen2_5_1_5b_sparse_parallel": {
+        "llama2_7b_sparse_parallel": {
           "type": "baseline"
         },
-        "qwen2_5_1_5b_no_control": {
+        "llama2_7b_no_control": {
           "type": "baseline"
         }
       }
     }
   },
   "notes": [
-    "Table 2 reports ACC and BLEU, while ACC*BLEU is referenced in text. This file derives ACC*BLEU as ACC * BLEU / 100 for each listed row.",
-    "The resource constraints encode the paper's main setup: 50 identification sentences or sentence pairs, top-400 selected dimensions, and no training.",
-    "qwen2_5_1_5b_sparse_parallel and qwen2_5_1_5b_no_control are reproduction-only keys included so scores.json can report the substituted checkpoint without claiming those values are Llama2-7B paper numbers. They intentionally have no paper metrics."
+    "Paper rows (llama2_7b_*) are Table 2 of the paper, unchanged; ACC*BLEU is derived as ACC * BLEU / 100. They are averages over three identification seeds.",
+    "llama2_7b_sparse_parallel is the gym's reference: the paper's parallel setting (50 FLORES-200 dev pairs, seed 42, K = 400, layer 19, alpha = 0.4, overwrite at every position) produced by scripts/method.sh and scored by the evaluators. llama2_7b_no_control is the frozen model with no edits. Their numbers live in scoring/scores_{train,test}.json, not here.",
+    "Hidden test = the authors' released test sentences (1,200 rows: fr/de/zh 300, ja 200, es 100). Train = 1,200 different sentences from the same three sources with the same per-language composition.",
+    "Scored metrics: acc_bleu (1.0), language_accuracy (0.25), bleu (0.25). The resource constraints are a hard gate (<= 400 edited coordinates per language, measured) plus documented constraints (<= 50 identification sentences per language, no training).",
+    "The two reproduction keys are typed 'baseline' here only because reference.json holds paper numbers and these rows have none; llama2_7b_sparse_parallel is the gym's reference method (the row future attempts are compared against)."
   ]
 }
