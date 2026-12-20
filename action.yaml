@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening job: Llama-2-7B reference reproduction through the new evaluator-owned hidden test (run alone), then seed reruns, better/weaker variants, train-split per-language tuning grid, shortcut submissions and paired bootstrap."
+notes: "Final hardening job: reference + baseline rerun alone from final code (SentencePiece tokenization, 3,600-row hidden test), fidelity diagnostics, seed reruns, weaker/better variants, train-split grid + headroom candidates, shortcuts, paired bootstrap."
