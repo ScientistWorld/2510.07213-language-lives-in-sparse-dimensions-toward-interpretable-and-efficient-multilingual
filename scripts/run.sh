@@ -1,6 +1,16 @@
 #!/bin/bash
-# TEMPORARY (red-team audit): follow-up seeds for the variants.
-# Restored to the gym's own run.sh with git after the audit.
-set -uo pipefail
+# CPU validation for the packaged multilingual generation-control gym.
+# This evaluates the frozen final generation artifact through the standalone
+# evaluator and split evaluators, then runs repository validation.
+
+set -euo pipefail
+
 cd /home/user
-bash redteam/run_followup.sh 2>&1 | tee redteam/_logs/run_followup.log
+
+test -f checkpoints/core_claim_generations.jsonl
+test -f data/downloads/fasttext/lid.176.ftz
+
+bash scripts/evaluate.sh
+bash scripts/evaluate_train.sh checkpoints/core_claim_generations.jsonl scoring/scores_train.json
+bash scripts/evaluate_test.sh checkpoints/core_claim_generations.jsonl scoring/scores_test.json
+python validate.py --compare
