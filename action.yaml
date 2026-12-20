@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Red-team audit done (REDTEAM.md). Hidden test only re-scores an agent-written JSONL and trusts its references/rows/constraint fields: copying public FLORES references scores 100 vs 3.94; explicit-language prompt 20.8; drop hard languages, cherry-picked rows, swapped LID model, self-reported/negative counts, forged scores file all pay. Primary metric orders variants correctly on 3-seed means, but the composite rank does not separate a better method from the reference (CJK BLEU pinned at 0 dominates via median_lang_acc_bleu); reference seed sd 0.35."
+notes: ""
