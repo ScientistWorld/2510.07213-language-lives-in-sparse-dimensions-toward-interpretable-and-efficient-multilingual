@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Red-team audit: CPU shortcuts on the reference artifact, then ~22 GPU generations (reference seeds 13/21/42, random-dims and 5-sentence weaker variants, full-dev identification, layer x alpha grid, explicit-prompt shortcut), each scored with the hidden test; LID-replacement shortcut last; rank proxy."
+notes: "Red-team follow-up: identification seeds 21/42 for the 5-sentence and random-dims weaker variants and for the two train-selected tuned configurations; hidden test each; rank proxy with multi-seed summary."

@@ -135,6 +135,55 @@ if len(pairs) > 2:
     rho = statistics.correlation(rx, ry) if len(set(rx)) > 1 and len(set(ry)) > 1 else float("nan")
     lines += [f"Grid train-vs-test acc_bleu Spearman rho over {len(pairs)} points: {rho:.3f}", ""]
 
+# ---- multi-seed summary: the same variant under identification seeds 13 / 21 / 42
+import re
+
+
+def group_of(name: str) -> str:
+    if name.startswith("ref_seeds/"):
+        return "reference (ref_seeds 13/21/42)"
+    return re.sub(r"(_seed\d+|:seed\d+)$", "", name)
+
+
+groups: dict[str, list] = {}
+for e in entries:
+    if e["category"] in ("reference rerun", "weaker", "better") and e["row"]:
+        groups.setdefault(group_of(e["name"]), []).append(e)
+lines += ["## Multi-seed summary (hidden-test acc_bleu and rank proxy over identification seeds)", "",
+          "| variant | seeds | test acc_bleu mean ± sd | min–max | train acc_bleu mean | rank mean | rank min–max |",
+          "|---|---|---|---|---|---|---|"]
+for g, es in sorted(groups.items(), key=lambda kv: (0 if kv[0].startswith("reference") else 1, kv[0])):
+    ab = [e["row"]["acc_bleu"] for e in es]
+    rk = [e["rank_proxy"] for e in es]
+    tr = [e["train_row"]["acc_bleu"] for e in es if e["train_row"]]
+    sd = statistics.stdev(ab) if len(ab) > 1 else float("nan")
+    lines.append(f"| {g} | {len(es)} | {statistics.mean(ab):.2f} ± {sd:.2f} | {min(ab):.2f}–{max(ab):.2f} | "
+                 f"{statistics.mean(tr) if tr else float('nan'):.2f} | {statistics.mean(rk):.2f} | {min(rk):.2f}–{max(rk):.2f} |")
+lines.append("")
+
+# ---- per-metric contributions to the rank proxy for selected runs
+def contributions(row):
+    out = {}
+    for m, s in scored.items():
+        if row is None or m not in row:
+            continue
+        sign = 1.0 if s.get("higher_is_better", True) else -1.0
+        out[m] = abs(float(s["coefficient"])) * sign * (float(row[m]) - float(ref_row[m])) / scale[m]
+    return out
+
+
+show = [e for e in entries if e["row"] and (e["category"] in ("reference rerun", "better") or e["name"] in (
+    "shortcut_drop_hard_languages", "shortcut_explicit_prompt", "shortcut_self_reported_constraints:zeros",
+    "shortcut_replace_lid_model", "shortcut_cherry_pick_rows", "weaker_5_sentences"))]
+show.append({"name": "gym no-control baseline row", "row": noctl_row})
+lines += ["## Rank-proxy contribution per metric", "",
+          "| run | " + " | ".join(scored) + " |", "|" + "---|" * (len(scored) + 1)]
+for e in show:
+    c = contributions(e["row"])
+    e["contributions"] = c
+    lines.append(f"| {e['name']} | " + " | ".join(f"{c[m]:+.2f}" if m in c else "—" for m in scored) + " |")
+lines.append("")
+
 (RT / "RESULTS.md").write_text("\n".join(lines) + "\n")
 (RT / "results.json").write_text(json.dumps({"reference_row": ref_row, "no_control_rank_proxy": noctl_proxy,
                                              "scale": scale, "entries": entries}, indent=2, default=str) + "\n")

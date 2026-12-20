@@ -87,20 +87,26 @@ PY
 }
 
 # gen_method <out_dir> <seed> <n_ident> <layer> <alpha> <top_k> [method script]
+# (env GEN_LANGS=de,ja restricts generation to those target languages)
 # Runs the gym's method (identification + intervention generation) with the
 # reference settings of scripts/reproduce.sh, changing only the given knobs.
 gen_method() {
   local out="$1" seed="$2" nident="$3" layer="$4" alpha="$5" topk="$6"
   local script="${7:-$WS/method/language_dimensions.py}"
+  local langs="${GEN_LANGS:-$LANGS}"
+  local need=$(( $(echo "$langs" | tr ',' '\n' | wc -l) * 50 ))
   mkdir -p "$out"
-  if [ -s "$out/predictions.jsonl" ] && [ "$(wc -l < "$out/predictions.jsonl")" -ge 250 ]; then
+  if [ -s "$out/predictions.jsonl" ] && [ "$(wc -l < "$out/predictions.jsonl")" -ge "$need" ]; then
     echo "skip (done): $out"; return 0
   fi
   local t0=$SECONDS
+  # identification always covers all five languages: the method draws each
+  # language's sample in turn from one seeded RNG, so this keeps per-seed
+  # samples identical to a full run; GEN_LANGS only restricts generation.
   (cd "$WS" && python3 "$script" identify --mode parallel --model-path "$MODEL" --languages "$LANGS" \
       --top-k "$topk" --identification-sentences "$nident" --anchor-layer 20 --seed "$seed" \
       --output-dir "$out/artifacts") || return 1
-  (cd "$WS" && python3 "$script" generate --mode parallel --model-path "$MODEL" --languages "$LANGS" \
+  (cd "$WS" && python3 "$script" generate --mode parallel --model-path "$MODEL" --languages "$langs" \
       --artifact-dir "$out/artifacts" --output-jsonl "$out/predictions.tmp.jsonl" --eval-sentences 50 \
       --alpha "$alpha" --intervention-layer "$layer" --intervention-position last \
       --score-key "$KEY" --max-new-tokens 64 --use-chat-template --seed "$seed") || return 1

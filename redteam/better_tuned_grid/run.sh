@@ -8,6 +8,8 @@
 #   per_language - per target language, the point with best train <lang>_acc_bleu
 # The (19, 0.1) point is the reference itself (ref_seeds/seed_13).
 # Every point is also put through the hidden test, to check train/test agreement.
+# The two chosen configurations are then rerun with identification seeds 21 and
+# 42 (choices stay fixed), to compare against the reference's seed spread.
 source /home/user/redteam/common/lib.sh
 HERE=$RT/better_tuned_grid
 LAYERS="13 16 19 22"
@@ -30,7 +32,37 @@ score() {
     hidden_test "$HERE/candidate_$v.jsonl" "$HERE/scores_test_$v.json"
   done
 }
+# seed tasks: the chosen points (from selection.json) per extra seed, generating
+# only the target languages that use each point.
+seed_tasks() {
+  python3 - "$HERE/selection.json" <<'PY'
+import json, sys
+sel = json.load(open(sys.argv[1]))
+need = {}
+for lang, p in sel["per_language_choice"].items():
+    need.setdefault(p, set()).add(lang)
+need.setdefault(sel["global_choice"], set()).update(["fr", "de", "es", "zh", "ja"])
+order = ["fr", "de", "es", "zh", "ja"]
+for seed in (21, 42):
+    for p, langs in sorted(need.items()):
+        L, A = p[1:].split("_a")
+        print(f"better_tuned_grid seedgen {seed} {L} {A} {','.join(l for l in order if l in langs)}")
+PY
+}
+seedgen() { GEN_LANGS="$4" gen_method "$HERE/seeds/seed$1/$(pt "$2" "$3")" "$1" 50 "$2" "$3" 400; }
+seedscore() {
+  for s in 21 42; do
+    python3 "$HERE/compose_seed.py" "$HERE" "$s" "$REF_JSONL" || continue
+    for v in global per_language; do
+      train_eval "$HERE/candidate_${v}_seed$s.jsonl" "$HERE/scores_train_${v}_seed$s.json"
+      hidden_test "$HERE/candidate_${v}_seed$s.jsonl" "$HERE/scores_test_${v}_seed$s.json"
+    done
+  done
+}
 case "${1:-all}" in
+  seedtasks) seed_tasks ;;
+  seedgen)   seedgen "$2" "$3" "$4" "$5" ;;
+  seedscore) seedscore ;;
   tasks) for L in $LAYERS; do for A in $ALPHAS; do
            [ "$L/$A" = "19/0.1" ] || echo "better_tuned_grid gen $L $A"; done; done ;;
   gen)   gen "$2" "$3" ;;

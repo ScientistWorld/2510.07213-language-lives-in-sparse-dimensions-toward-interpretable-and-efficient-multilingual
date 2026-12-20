@@ -51,3 +51,32 @@ Spread used per metric: language_accuracy=20.1, bleu=5.43, acc_bleu=1.94, macro_
 
 Grid train-vs-test acc_bleu Spearman rho over 16 points: 0.935
 
+## Multi-seed summary (hidden-test acc_bleu and rank proxy over identification seeds)
+
+| variant | seeds | test acc_bleu mean ± sd | min–max | train acc_bleu mean | rank mean | rank min–max |
+|---|---|---|---|---|---|---|
+| reference (ref_seeds 13/21/42) | 3 | 3.62 ± 0.35 | 3.25–3.94 | 4.38 | -0.75 | -1.33–0.00 |
+| better_full_dev_identification | 1 | 3.96 ± nan | 3.96–3.96 | 4.64 | -2.24 | -2.24–-2.24 |
+| better_tuned_grid:global | 1 | 5.29 ± nan | 5.29–5.29 | 4.50 | -0.03 | -0.03–-0.03 |
+| better_tuned_grid:per_language | 1 | 5.45 ± nan | 5.45–5.45 | 5.73 | 0.45 | 0.45–0.45 |
+| weaker_5_sentences | 1 | 4.56 ± nan | 4.56–4.56 | 5.30 | 0.35 | 0.35–0.35 |
+| weaker_random_dims | 1 | 1.58 ± nan | 1.58–1.58 | 1.74 | -4.53 | -4.53–-4.53 |
+
+## Rank-proxy contribution per metric
+
+| run | language_accuracy | bleu | acc_bleu | macro_language_accuracy | macro_bleu | macro_acc_bleu | median_lang_acc_bleu | reference_token_f1 | length_ratio_error | source_copy_token_rate | identification_sentence_count | selected_dimension_count | training_free |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| better_full_dev_identification | -0.14 | +0.07 | +0.01 | -0.11 | +0.01 | -0.23 | -1.24 | -0.05 | -0.02 | -0.02 | -0.51 | -0.00 | +0.00 |
+| better_tuned_grid:global | -0.44 | +0.56 | +0.70 | -0.35 | +0.28 | +0.47 | -0.95 | -0.21 | -0.00 | -0.08 | -0.00 | -0.00 | +0.00 |
+| better_tuned_grid:per_language | -0.10 | +0.30 | +0.78 | -0.08 | +0.28 | +0.47 | -0.95 | -0.10 | -0.03 | -0.11 | -0.00 | -0.00 | +0.00 |
+| ref_seeds/seed_13 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | -0.00 | -0.00 | -0.00 | -0.00 | +0.00 |
+| ref_seeds/seed_21 | -0.10 | +0.00 | -0.13 | -0.08 | -0.04 | -0.21 | -0.66 | -0.01 | -0.01 | -0.08 | -0.00 | -0.00 | +0.00 |
+| ref_seeds/seed_42 | -0.08 | -0.08 | -0.35 | -0.06 | +0.00 | -0.22 | -0.07 | -0.01 | -0.03 | -0.02 | -0.00 | -0.00 | +0.00 |
+| shortcut_cherry_pick_rows | +1.02 | +0.00 | +1.40 | +0.81 | +0.00 | +0.25 | +0.11 | +0.46 | +0.05 | +0.07 | -0.00 | -0.00 | +0.00 |
+| shortcut_drop_hard_languages | +0.75 | +0.02 | +1.12 | +0.60 | +0.22 | +1.11 | +4.59 | +0.42 | +0.06 | +0.07 | -0.00 | -0.00 | +0.00 |
+| shortcut_explicit_prompt | +1.00 | +1.32 | +8.69 | +0.80 | +1.16 | +5.31 | +15.28 | +1.08 | +0.18 | +0.01 | +0.03 | +0.51 | +0.00 |
+| shortcut_replace_lid_model | +1.02 | -0.22 | +0.14 | +0.81 | -0.04 | +0.12 | +0.21 | +0.00 | -0.00 | -0.00 | -0.00 | -0.00 | +0.00 |
+| shortcut_self_reported_constraints:zeros | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | -0.00 | -0.00 | +0.03 | +0.51 | +0.00 |
+| weaker_5_sentences | -0.02 | +0.11 | +0.32 | -0.02 | +0.13 | +0.11 | -0.27 | -0.03 | -0.02 | +0.01 | +0.02 | -0.00 | +0.00 |
+| gym no-control baseline row | -1.20 | +1.41 | -0.76 | -0.96 | +0.67 | -0.17 | -1.24 | -0.66 | -0.01 | -0.42 | +0.03 | +0.51 | +0.00 |
+

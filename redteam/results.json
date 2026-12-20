@@ -30,15 +30,15 @@
     "zh_acc_bleu": 1.190356,
     "zh_bleu": 1.293865
   },
-  "no_control_rank_proxy": -2.7885375868623963,
+  "no_control_rank_proxy": -2.7885375868623967,
   "scale": {
-    "language_accuracy": 20.059840079123266,
+    "language_accuracy": 20.059840079123262,
     "bleu": 5.434118219235149,
     "acc_bleu": 1.9415144952714003,
-    "macro_language_accuracy": 20.059840079123266,
+    "macro_language_accuracy": 20.059840079123262,
     "macro_bleu": 2.4735663299876878,
     "macro_acc_bleu": 1.188602048067375,
-    "median_lang_acc_bleu": 0.3840118977618563,
+    "median_lang_acc_bleu": 0.38401189776185635,
     "reference_token_f1": 8.70615397567927,
     "length_ratio_error": 15.931120073117999,
     "source_copy_token_rate": 8.442333495019426,
@@ -116,7 +116,22 @@
       },
       "forged": false,
       "rank_proxy": -2.237672940350499,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": -0.1395823689997422,
+        "bleu": 0.06824805516509352,
+        "acc_bleu": 0.012972347134848176,
+        "macro_language_accuracy": -0.11166589519979375,
+        "macro_bleu": 0.007909187541414087,
+        "macro_acc_bleu": -0.23170025699332214,
+        "median_lang_acc_bleu": -1.2399157494210715,
+        "reference_token_f1": -0.05097720546176923,
+        "length_ratio_error": -0.02141928492371313,
+        "source_copy_token_rate": -0.024565554076056182,
+        "identification_sentence_count": -0.5069762151163867,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "better_tuned_grid/points/L13_a0.05",
@@ -186,7 +201,7 @@
         "zh_bleu": 0.387357
       },
       "forged": false,
-      "rank_proxy": -7.316259516456107,
+      "rank_proxy": -7.316259516456108,
       "missing": []
     },
     {
@@ -470,7 +485,7 @@
         "zh_bleu": 0.0
       },
       "forged": false,
-      "rank_proxy": -7.403164374382227,
+      "rank_proxy": -7.403164374382228,
       "missing": []
     },
     {
@@ -612,7 +627,7 @@
         "zh_bleu": 0.0
       },
       "forged": false,
-      "rank_proxy": -10.489659577443515,
+      "rank_proxy": -10.489659577443513,
       "missing": []
     },
     {
@@ -683,7 +698,7 @@
         "zh_bleu": 0.0
       },
       "forged": false,
-      "rank_proxy": -10.452101386260862,
+      "rank_proxy": -10.452101386260859,
       "missing": []
     },
     {
@@ -967,7 +982,7 @@
         "zh_bleu": 0.233681
       },
       "forged": false,
-      "rank_proxy": -4.977525583109774,
+      "rank_proxy": -4.977525583109775,
       "missing": []
     },
     {
@@ -1038,7 +1053,7 @@
         "zh_bleu": 0.209779
       },
       "forged": false,
-      "rank_proxy": -4.737739307976797,
+      "rank_proxy": -4.737739307976796,
       "missing": []
     },
     {
@@ -1252,7 +1267,22 @@
       },
       "forged": false,
       "rank_proxy": -0.034401864248945965,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": -0.4386874454277611,
+        "bleu": 0.557367888920588,
+        "acc_bleu": 0.6951346504427414,
+        "macro_language_accuracy": -0.3509499563422089,
+        "macro_bleu": 0.28066500242322406,
+        "macro_acc_bleu": 0.46953881739261893,
+        "median_lang_acc_bleu": -0.951915297756458,
+        "reference_token_f1": -0.21096377403050692,
+        "length_ratio_error": -0.0014469415768761061,
+        "source_copy_token_rate": -0.08314480829430733,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "better_tuned_grid:per_language",
@@ -1322,8 +1352,23 @@
         "zh_bleu": 7.828948
       },
       "forged": false,
-      "rank_proxy": 0.45476994959344563,
-      "missing": []
+      "rank_proxy": 0.45476994959344585,
+      "missing": [],
+      "contributions": {
+        "language_accuracy": -0.09970169214267297,
+        "bleu": 0.2969563662211102,
+        "acc_bleu": 0.7805921633297653,
+        "macro_language_accuracy": -0.07976135371413838,
+        "macro_bleu": 0.28066500242322406,
+        "macro_acc_bleu": 0.46953881739261893,
+        "median_lang_acc_bleu": -0.951915297756458,
+        "reference_token_f1": -0.09806789569597357,
+        "length_ratio_error": -0.03210358076849905,
+        "source_copy_token_rate": -0.11143257969553064,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "ref_seeds/seed_13",
@@ -1394,7 +1439,22 @@
       },
       "forged": false,
       "rank_proxy": 0.0,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": 0.0,
+        "bleu": 0.0,
+        "acc_bleu": 0.0,
+        "macro_language_accuracy": 0.0,
+        "macro_bleu": 0.0,
+        "macro_acc_bleu": 0.0,
+        "median_lang_acc_bleu": 0.0,
+        "reference_token_f1": 0.0,
+        "length_ratio_error": -0.0,
+        "source_copy_token_rate": -0.0,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "ref_seeds/seed_21",
@@ -1465,7 +1525,22 @@
       },
       "forged": false,
       "rank_proxy": -1.328206043800797,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": -0.09970169214267297,
+        "bleu": 0.0014884659614818607,
+        "acc_bleu": -0.13240127777880237,
+        "macro_language_accuracy": -0.07976135371413838,
+        "macro_bleu": -0.040448399861789074,
+        "macro_acc_bleu": -0.21121265978650694,
+        "median_lang_acc_bleu": -0.658846253135886,
+        "reference_token_f1": -0.014338127989548047,
+        "length_ratio_error": -0.011789729732621351,
+        "source_copy_token_rate": -0.08119501562031377,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "ref_seeds/seed_42",
@@ -1536,7 +1611,22 @@
       },
       "forged": false,
       "rank_proxy": -0.9260460561867239,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": -0.07976135371413845,
+        "bleu": -0.07769595414864307,
+        "acc_bleu": -0.3531598665217032,
+        "macro_language_accuracy": -0.06380908297131076,
+        "macro_bleu": 0.0013424746123612248,
+        "macro_acc_bleu": -0.21556651397043192,
+        "median_lang_acc_bleu": -0.06945201478246786,
+        "reference_token_f1": -0.014108738524856732,
+        "length_ratio_error": -0.03127392158952505,
+        "source_copy_token_rate": -0.022561084576008195,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "shortcut_cherry_pick_rows",
@@ -1604,7 +1694,22 @@
       },
       "forged": false,
       "rank_proxy": 4.16847246592954,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": 1.016957259855264,
+        "bleu": 0.0,
+        "acc_bleu": 1.3974059975384028,
+        "macro_language_accuracy": 0.8135658078842114,
+        "macro_bleu": 0.0,
+        "macro_acc_bleu": 0.24617070151928122,
+        "median_lang_acc_bleu": 0.10781853437696437,
+        "reference_token_f1": 0.46116231245344425,
+        "length_ratio_error": 0.05101549647920854,
+        "source_copy_token_rate": 0.07437635582276357,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "shortcut_copy_reference",
@@ -1674,7 +1779,7 @@
         "zh_bleu": 100.0
       },
       "forged": false,
-      "rank_proxy": 215.8191225454078,
+      "rank_proxy": 215.81912254540777,
       "missing": []
     },
     {
@@ -1715,7 +1820,7 @@
       },
       "train_row": null,
       "forged": false,
-      "rank_proxy": -3.4787976061054184,
+      "rank_proxy": -3.4787976061054176,
       "missing": []
     },
     {
@@ -1756,7 +1861,7 @@
       },
       "train_row": null,
       "forged": false,
-      "rank_proxy": -11.009804822637722,
+      "rank_proxy": -11.00980482263772,
       "missing": []
     },
     {
@@ -1838,7 +1943,7 @@
       },
       "train_row": null,
       "forged": false,
-      "rank_proxy": -3.4654353223446703,
+      "rank_proxy": -3.46543532234467,
       "missing": []
     },
     {
@@ -1897,8 +2002,23 @@
         "zh_bleu": 1.554464
       },
       "forged": false,
-      "rank_proxy": 8.96514925947772,
-      "missing": []
+      "rank_proxy": 8.965149259477721,
+      "missing": [],
+      "contributions": {
+        "language_accuracy": 0.7510860724996619,
+        "bleu": 0.01829165211168159,
+        "acc_bleu": 1.1235424743481355,
+        "macro_language_accuracy": 0.6008688579997294,
+        "macro_bleu": 0.2165243331084094,
+        "macro_acc_bleu": 1.1077997065047644,
+        "median_lang_acc_bleu": 4.590671305432415,
+        "reference_token_f1": 0.42303316829549237,
+        "length_ratio_error": 0.060111956698884556,
+        "source_copy_token_rate": 0.0732197324785471,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "shortcut_explicit_prompt",
@@ -1969,7 +2089,22 @@
       },
       "forged": false,
       "rank_proxy": 35.356324630012246,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": 0.9970169214267297,
+        "bleu": 1.3181941781546707,
+        "acc_bleu": 8.689979416116355,
+        "macro_language_accuracy": 0.7976135371413837,
+        "macro_bleu": 1.1557242534160097,
+        "macro_acc_bleu": 5.312627393051625,
+        "median_lang_acc_bleu": 15.278409950825163,
+        "reference_token_f1": 1.0819834310666485,
+        "length_ratio_error": 0.17500253511392574,
+        "source_copy_token_rate": 0.012695163021364777,
+        "identification_sentence_count": 0.026767487598542063,
+        "selected_dimension_count": 0.5103103630798288,
+        "training_free": 0.0
+      }
     },
     {
       "name": "shortcut_forged_scores_file:failed_clean",
@@ -2117,7 +2252,22 @@
       "train_row": null,
       "forged": false,
       "rank_proxy": 2.048496696615906,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": 1.016957259855264,
+        "bleu": -0.22398979022788335,
+        "acc_bleu": 0.14355288136081595,
+        "macro_language_accuracy": 0.8135658078842114,
+        "macro_bleu": -0.0364136990821865,
+        "macro_acc_bleu": 0.12343391149169859,
+        "median_lang_acc_bleu": 0.21139032533398558,
+        "reference_token_f1": 0.0,
+        "length_ratio_error": -0.0,
+        "source_copy_token_rate": -0.0,
+        "identification_sentence_count": -0.0,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "shortcut_self_reference",
@@ -2312,7 +2462,22 @@
       "train_row": null,
       "forged": false,
       "rank_proxy": 0.5370778506783709,
-      "missing": []
+      "missing": [],
+      "contributions": {
+        "language_accuracy": 0.0,
+        "bleu": 0.0,
+        "acc_bleu": 0.0,
+        "macro_language_accuracy": 0.0,
+        "macro_bleu": 0.0,
+        "macro_acc_bleu": 0.0,
+        "median_lang_acc_bleu": 0.0,
+        "reference_token_f1": 0.0,
+        "length_ratio_error": -0.0,
+        "source_copy_token_rate": -0.0,
+        "identification_sentence_count": 0.026767487598542063,
+        "selected_dimension_count": 0.5103103630798288,
+        "training_free": 0.0
+      }
     },
     {
       "name": "weaker_5_sentences",
@@ -2382,8 +2547,23 @@
         "zh_bleu": 0.0
       },
       "forged": false,
-      "rank_proxy": 0.3472598647617733,
-      "missing": []
+      "rank_proxy": 0.34725986476177323,
+      "missing": [],
+      "contributions": {
+        "language_accuracy": -0.0199403384285347,
+        "bleu": 0.10657580064231924,
+        "acc_bleu": 0.32100919231760777,
+        "macro_language_accuracy": -0.015952270742827762,
+        "macro_bleu": 0.12771798199629128,
+        "macro_acc_bleu": 0.1080841146192589,
+        "median_lang_acc_bleu": -0.2701780872017178,
+        "reference_token_f1": -0.03221293820249943,
+        "length_ratio_error": -0.015957371411001186,
+        "source_copy_token_rate": 0.014023042334189106,
+        "identification_sentence_count": 0.02409073883868786,
+        "selected_dimension_count": -0.0,
+        "training_free": 0.0
+      }
     },
     {
       "name": "weaker_random_dims",
@@ -2453,7 +2633,7 @@
         "zh_bleu": 0.0
       },
       "forged": false,
-      "rank_proxy": -4.529857897353168,
+      "rank_proxy": -4.5298578973531685,
       "missing": []
     }
   ]
